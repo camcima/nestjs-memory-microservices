@@ -1,11 +1,33 @@
-import { CustomTransportStrategy, MessageHandler, MsPattern, Server } from '@nestjs/microservices';
+import {
+  CustomTransportStrategy,
+  MessageHandler,
+  MsPattern,
+  Server,
+  Transport,
+} from '@nestjs/microservices';
 import { isObservable, lastValueFrom } from 'rxjs';
 import { MemoryContext } from './memory-context';
 
 export const MEMORY_TRANSPORT = Symbol('MEMORY_TRANSPORT');
 
+export interface MemoryServerOptions {
+  /**
+   * Restricts which handlers NestJS registers on this server. Left undefined
+   * (the default), every handler registers, including those declared for a
+   * specific transport such as `@EventPattern('x', Transport.RMQ)` or
+   * `@GrpcMethod()`. When set, NestJS registers only handlers that declare no
+   * transport or declare exactly this one.
+   */
+  transportId?: Transport | symbol;
+}
+
 export class MemoryServer extends Server implements CustomTransportStrategy {
-  public readonly transportId = MEMORY_TRANSPORT;
+  public readonly transportId?: Transport | symbol;
+
+  constructor(options: MemoryServerOptions = {}) {
+    super();
+    this.transportId = options.transportId;
+  }
 
   public listen(callback: () => void): void {
     callback();

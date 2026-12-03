@@ -9,9 +9,14 @@ describe('MemoryServer', () => {
   });
 
   describe('transportId', () => {
-    it('should have a symbol transport ID', () => {
-      expect(typeof server.transportId).toBe('symbol');
-      expect(server.transportId).toBe(MEMORY_TRANSPORT);
+    it('should be undefined by default so NestJS registers every handler', () => {
+      expect(server.transportId).toBeUndefined();
+    });
+
+    it('should use the transportId passed in the options', () => {
+      expect(new MemoryServer({ transportId: MEMORY_TRANSPORT }).transportId).toBe(
+        MEMORY_TRANSPORT,
+      );
     });
   });
 

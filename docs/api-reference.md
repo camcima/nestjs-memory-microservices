@@ -11,20 +11,25 @@ import { MemoryServer } from '@camcima/nestjs-memory-microservices';
 ### Constructor
 
 ```ts
-const server = new MemoryServer();
+const server = new MemoryServer(options?: MemoryServerOptions);
 ```
 
-No arguments. The server starts empty and handlers are registered when NestJS initializes the microservice app.
+The server starts empty and handlers are registered when NestJS initializes the microservice app.
+
+**Options:**
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `transportId` | `Transport \| symbol` | `undefined` | Restricts which handlers register. Leave it unset to register every handler, including ones declared for a specific transport (`@EventPattern('x', Transport.RMQ)`, `@GrpcMethod()`). When set, NestJS registers only handlers that declare no transport or declare exactly this one. |
 
 ### Properties
 
 #### `transportId`
 
 ```ts
-readonly transportId: symbol
+readonly transportId?: Transport | symbol
 ```
 
-A unique symbol (`MEMORY_TRANSPORT`) identifying this transport. Used internally by NestJS.
+The value passed in the `transportId` option, or `undefined` by default. NestJS compares it against the transport each handler declares; when it is `undefined`, every handler registers.
 
 ### Methods
 
@@ -229,7 +234,13 @@ Returns the argument at the given index. Index `0` returns the pattern string.
 import { MEMORY_TRANSPORT } from '@camcima/nestjs-memory-microservices';
 ```
 
-A `Symbol` used as the `transportId` for `MemoryServer`. You can use this if you need to identify the transport type programmatically.
+A `Symbol` you can pass as the `transportId` option to scope a `MemoryServer` to handlers that declare no transport:
+
+```ts
+const server = new MemoryServer({ transportId: MEMORY_TRANSPORT });
+```
+
+`MemoryServer` does not use it by default. Versions up to 0.3.0 did, which silently dropped every handler declared with an explicit transport.
 
 ---
 
