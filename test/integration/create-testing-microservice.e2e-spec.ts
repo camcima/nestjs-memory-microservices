@@ -1,5 +1,6 @@
 import { CanActivate, Controller, Injectable, Module, OnModuleInit } from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
+import { firstValueFrom, timeout } from 'rxjs';
 import { MemoryServer } from '../../src/memory-server';
 import { createTestingMicroservice } from '../../src/testing/create-testing-microservice';
 
@@ -73,6 +74,14 @@ describe('createTestingMicroservice', () => {
     const result = await server.request('helper.greet', { name: 'world' });
 
     expect(result).toEqual({ message: 'hello world' });
+
+    await app.close();
+  });
+
+  it("should expose a 'connected' app.status", async () => {
+    const { app } = await createTestingMicroservice(HelperTestModule);
+
+    await expect(firstValueFrom(app.status.pipe(timeout(100)))).resolves.toBe('connected');
 
     await app.close();
   });

@@ -156,6 +156,16 @@ No-op implementation. Real transports use this for connection events (`'connect'
 
 ---
 
+#### `status`
+
+```ts
+get status(): Observable<string>
+```
+
+Inherited from `Server` (NestJS 11+) and exposed as `app.status`. Emits `'connected'` as soon as the server is created, since there is no connection to establish, and completes when the server is closed. Code that waits for `firstValueFrom(app.status)` resolves immediately.
+
+---
+
 #### `unwrap()`
 
 ```ts

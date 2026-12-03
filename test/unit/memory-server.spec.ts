@@ -1,4 +1,5 @@
 import { MessageHandler } from '@nestjs/microservices';
+import { firstValueFrom, lastValueFrom, timeout } from 'rxjs';
 import { MemoryServer, MEMORY_TRANSPORT } from '../../src/memory-server';
 
 describe('MemoryServer', () => {
@@ -38,6 +39,17 @@ describe('MemoryServer', () => {
 
       server.close();
       expect(server.getHandlers().size).toBe(0);
+    });
+  });
+
+  describe('status', () => {
+    it("should report 'connected' as soon as the server is created", async () => {
+      await expect(firstValueFrom(server.status.pipe(timeout(100)))).resolves.toBe('connected');
+    });
+
+    it('should complete when the server is closed', async () => {
+      server.close();
+      await expect(lastValueFrom(server.status.pipe(timeout(100)))).resolves.toBe('connected');
     });
   });
 

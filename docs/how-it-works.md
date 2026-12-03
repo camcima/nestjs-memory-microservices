@@ -55,7 +55,8 @@ src/
 The core class. It extends `Server` and implements `CustomTransportStrategy`:
 
 - **`listen(callback)`** -- Called by NestJS during bootstrap. Signals readiness immediately (no connection to establish).
-- **`close()`** -- Clears all registered handlers.
+- **`status`** -- Emits `'connected'` from the moment the server is created (NestJS 11+).
+- **`close()`** -- Clears all registered handlers and completes `status`.
 - **`emit(pattern, data)`** -- Looks up and invokes all `@EventPattern` handlers for the pattern, awaiting each to completion.
 - **`request(pattern, data)`** -- Looks up the `@MessagePattern` handler from `messageHandlers`, invokes it, and collects the result using RxJS `lastValueFrom()`.
 

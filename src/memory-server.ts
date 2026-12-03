@@ -27,6 +27,11 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
   constructor(options: MemoryServerOptions = {}) {
     super();
     this.transportId = options.transportId;
+    // An in-process transport is connected from the start. Real transports
+    // report 'connected' once their broker connection is up; without this,
+    // awaiting app.status would hang forever. `_status$` was added in NestJS
+    // 11, hence the optional chaining for NestJS 10.
+    this._status$?.next('connected');
   }
 
   public listen(callback: () => void): void {
@@ -35,6 +40,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
 
   public close(): void {
     this.messageHandlers.clear();
+    this._status$?.complete();
   }
 
   public on<EventKey extends string, EventCallback extends Function>(
