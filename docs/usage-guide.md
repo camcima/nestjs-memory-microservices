@@ -90,6 +90,16 @@ const { app, server } = await createTestingMicroservice({
 const { app, server } = await createTestingMicroservice(OrdersModule);
 ```
 
+To register global guards, pipes, interceptors or filters, use the `configure` option. It runs before the app is initialized; calling `app.useGlobal*()` on the returned `app` is too late and has no effect:
+
+```ts
+const { app, server } = await createTestingMicroservice(OrdersModule, {
+  configure: (app) => {
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  },
+});
+```
+
 ## Testing Event Handlers
 
 Use `server.emit()` to invoke `@EventPattern` handlers:

@@ -130,6 +130,19 @@ app.useGlobalFilters(new MyFilter());
 await app.init();
 ```
 
+With `createTestingMicroservice`, pass them in the `configure` option. The helper
+initializes the app before returning it, so `app.useGlobal*()` calls made on the
+returned `app` have no effect:
+
+```ts
+const { app, server } = await createTestingMicroservice(OrdersModule, {
+  configure: (app) => {
+    app.useGlobalGuards(new MyGuard());
+    app.useGlobalPipes(new ValidationPipe());
+  },
+});
+```
+
 ### Can I use dependency injection in guards/interceptors?
 
 Yes, if you register them via the module system instead of `app.useGlobal*()`:

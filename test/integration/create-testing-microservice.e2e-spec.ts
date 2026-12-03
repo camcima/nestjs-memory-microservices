@@ -1,5 +1,6 @@
-import { Controller, Injectable, Module } from '@nestjs/common';
+import { CanActivate, Controller, Injectable, Module, OnModuleInit } from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
+import { MemoryServer } from '../../src/memory-server';
 import { createTestingMicroservice } from '../../src/testing/create-testing-microservice';
 
 let received: any[] = [];
@@ -26,6 +27,19 @@ class ModuleTestController {
   @MessagePattern('helper.greet')
   greet(@Payload() data: { name: string }) {
     return { message: this.greetings.greet(data.name) };
+  }
+}
+
+class DenyAllGuard implements CanActivate {
+  canActivate(): boolean {
+    return false;
+  }
+}
+
+@Injectable()
+class FailingInitService implements OnModuleInit {
+  onModuleInit(): void {
+    throw new Error('missing DATABASE_URL');
   }
 }
 
@@ -61,5 +75,59 @@ describe('createTestingMicroservice', () => {
     expect(result).toEqual({ message: 'hello world' });
 
     await app.close();
+  });
+
+  describe('configure option', () => {
+    it('should apply global guards registered in configure', async () => {
+      const { app, server } = await createTestingMicroservice(HelperTestModule, {
+        configure: (app) => {
+          app.useGlobalGuards(new DenyAllGuard());
+        },
+      });
+
+      await expect(server.request('helper.greet', { name: 'world' })).rejects.toMatchObject({
+        status: 'error',
+        message: 'Forbidden resource',
+      });
+
+      await app.close();
+    });
+
+    it('should await an async configure before initializing', async () => {
+      const { app, server } = await createTestingMicroservice(HelperTestModule, {
+        configure: async (app) => {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+          app.useGlobalGuards(new DenyAllGuard());
+        },
+      });
+
+      await expect(server.request('helper.greet', { name: 'world' })).rejects.toMatchObject({
+        message: 'Forbidden resource',
+      });
+
+      await app.close();
+    });
+  });
+
+  describe('when initialization fails', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should reject with the original error', async () => {
+      await expect(createTestingMicroservice({ providers: [FailingInitService] })).rejects.toThrow(
+        'missing DATABASE_URL',
+      );
+    });
+
+    it('should close the transport before rejecting', async () => {
+      const closeSpy = vi.spyOn(MemoryServer.prototype, 'close');
+
+      await expect(createTestingMicroservice({ providers: [FailingInitService] })).rejects.toThrow(
+        'missing DATABASE_URL',
+      );
+
+      expect(closeSpy).toHaveBeenCalled();
+    });
   });
 });
