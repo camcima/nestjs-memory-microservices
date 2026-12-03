@@ -1,0 +1,30 @@
+docs/faq.md
+  s_575ff3afb5c5b2::t_cbb270af75bd34 133-145
+test/integration/create-testing-microservice.e2e-spec.ts
+  s_575ff3afb5c5b2::t_116e3064922a6e 1,3,33-45,79-132
+src/index.ts
+  s_575ff3afb5c5b2::t_d91b5e9fb164b7 5
+docs/usage-guide.md
+  s_575ff3afb5c5b2::t_cbb270af75bd34 93-102
+src/testing/create-testing-microservice.ts
+  s_575ff3afb5c5b2::t_e41aa581b8fdcb 10-19,22,29-38
+docs/api-reference.md
+  s_575ff3afb5c5b2::t_cbb270af75bd34 247,258,266-270,286-292
+  s_575ff3afb5c5b2::t_412cae03eb62ed 293
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aea0213954c4903bd575e287d80da14cc9c81d8b",
+  "prompts": {},
+  "sessions": {
+    "s_575ff3afb5c5b2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "00d1e96f-ba62-420d-8c64-9336819784ca",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
