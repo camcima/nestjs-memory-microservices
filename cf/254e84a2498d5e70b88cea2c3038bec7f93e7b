@@ -1,0 +1,32 @@
+test/integration/event-pattern.e2e-spec.ts
+  s_575ff3afb5c5b2::t_6c958cb081e121 12,29-35,75-80,172-175
+  s_575ff3afb5c5b2::t_5f98557aa1ed5e 176-177
+docs/usage-guide.md
+  s_575ff3afb5c5b2::t_6c958cb081e121 128
+docs/faq.md
+  s_575ff3afb5c5b2::t_6c958cb081e121 164-165,170-176
+  s_575ff3afb5c5b2::t_8cd964f78ea69c 177
+docs/api-reference.md
+  s_575ff3afb5c5b2::t_6c958cb081e121 54
+src/memory-server.ts
+  s_575ff3afb5c5b2::t_c6f09a05780eff 62-65
+docs/how-it-works.md
+  s_575ff3afb5c5b2::t_c6f09a05780eff 103,134-139
+  s_575ff3afb5c5b2::t_0d23715b00ed33 140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cf254e84a2498d5e70b88cea2c3038bec7f93e7b",
+  "prompts": {},
+  "sessions": {
+    "s_575ff3afb5c5b2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "00d1e96f-ba62-420d-8c64-9336819784ca",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
