@@ -1,8 +1,11 @@
 import { CanActivate, Controller, Injectable, Module, OnModuleInit } from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
-import { firstValueFrom, timeout } from 'rxjs';
+import { firstValueFrom, Observable, timeout } from 'rxjs';
 import { MemoryServer } from '../../src/memory-server';
 import { createTestingMicroservice } from '../../src/testing/create-testing-microservice';
+
+// `status` exists from NestJS 11; typed loosely so the specs also compile on NestJS 10.
+const statusOf = (target: object) => (target as { status: Observable<string> }).status;
 
 let received: any[] = [];
 
@@ -78,13 +81,17 @@ describe('createTestingMicroservice', () => {
     await app.close();
   });
 
-  it("should expose a 'connected' app.status", async () => {
-    const { app } = await createTestingMicroservice(HelperTestModule);
+  // Server.status was added in NestJS 11.
+  it.skipIf(!('status' in MemoryServer.prototype))(
+    "should expose a 'connected' app.status",
+    async () => {
+      const { app } = await createTestingMicroservice(HelperTestModule);
 
-    await expect(firstValueFrom(app.status.pipe(timeout(100)))).resolves.toBe('connected');
+      await expect(firstValueFrom(statusOf(app).pipe(timeout(100)))).resolves.toBe('connected');
 
-    await app.close();
-  });
+      await app.close();
+    },
+  );
 
   describe('configure option', () => {
     it('should apply global guards registered in configure', async () => {

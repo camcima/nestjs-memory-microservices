@@ -1,6 +1,9 @@
 import { MessageHandler } from '@nestjs/microservices';
-import { firstValueFrom, lastValueFrom, timeout } from 'rxjs';
+import { firstValueFrom, lastValueFrom, Observable, timeout } from 'rxjs';
 import { MemoryServer, MEMORY_TRANSPORT } from '../../src/memory-server';
+
+// `status` exists from NestJS 11; typed loosely so the specs also compile on NestJS 10.
+const statusOf = (target: object) => (target as { status: Observable<string> }).status;
 
 describe('MemoryServer', () => {
   let server: MemoryServer;
@@ -42,14 +45,15 @@ describe('MemoryServer', () => {
     });
   });
 
-  describe('status', () => {
+  // Server.status was added in NestJS 11.
+  describe.skipIf(!('status' in MemoryServer.prototype))('status', () => {
     it("should report 'connected' as soon as the server is created", async () => {
-      await expect(firstValueFrom(server.status.pipe(timeout(100)))).resolves.toBe('connected');
+      await expect(firstValueFrom(statusOf(server).pipe(timeout(100)))).resolves.toBe('connected');
     });
 
     it('should complete when the server is closed', async () => {
       server.close();
-      await expect(lastValueFrom(server.status.pipe(timeout(100)))).resolves.toBe('connected');
+      await expect(lastValueFrom(statusOf(server).pipe(timeout(100)))).resolves.toBe('connected');
     });
   });
 

@@ -5,7 +5,7 @@ import {
   Server,
   Transport,
 } from '@nestjs/microservices';
-import { isObservable, lastValueFrom } from 'rxjs';
+import { isObservable, lastValueFrom, ReplaySubject } from 'rxjs';
 import { MemoryContext } from './memory-context';
 
 export const MEMORY_TRANSPORT = Symbol('MEMORY_TRANSPORT');
@@ -29,9 +29,13 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
     this.transportId = options.transportId;
     // An in-process transport is connected from the start. Real transports
     // report 'connected' once their broker connection is up; without this,
-    // awaiting app.status would hang forever. `_status$` was added in NestJS
-    // 11, hence the optional chaining for NestJS 10.
-    this._status$?.next('connected');
+    // awaiting app.status would hang forever.
+    this.statusSubject?.next('connected');
+  }
+
+  /** `Server._status$` exists from NestJS 11; on NestJS 10 this is undefined. */
+  private get statusSubject(): ReplaySubject<string> | undefined {
+    return (this as unknown as { _status$?: ReplaySubject<string> })._status$;
   }
 
   public listen(callback: () => void): void {
@@ -40,7 +44,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
 
   public close(): void {
     this.messageHandlers.clear();
-    this._status$?.complete();
+    this.statusSubject?.complete();
   }
 
   public on<EventKey extends string, EventCallback extends Function>(
