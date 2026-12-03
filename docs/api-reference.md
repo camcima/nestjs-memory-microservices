@@ -51,6 +51,7 @@ Fire-and-forget: invokes all `@EventPattern` handlers for the given pattern thro
 
 **Behavior:**
 - Waits for the handler to finish -- including handlers wrapped by interceptors and every handler chained onto the same pattern
+  - Exception: if several handlers share a pattern and an interceptor on one of them returns an empty observable (`EMPTY`), NestJS's `forkJoin` stops waiting for the others, so `emit()` can resolve before they finish. Real transports behave the same way.
 - Resolves normally even if no handler is registered (matches NestJS behavior -- logs an error)
 - Resolves normally even if the handler throws (events are fire-and-forget); the error still passes through your exception filters
 - Object pattern keys are sorted during normalization, so key order does not affect matching

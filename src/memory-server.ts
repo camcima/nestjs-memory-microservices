@@ -59,6 +59,10 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
    * pattern through the full NestJS pipeline (guards, interceptors, pipes,
    * filters) and resolves once they have all run to completion.
    *
+   * Exception: if an interceptor on one of several same-pattern handlers
+   * returns an empty observable, NestJS's `forkJoin` stops waiting for the
+   * others and this resolves early. Real transports behave the same way.
+   *
    * Like a real transport, this never rejects -- handler errors are routed
    * through the exception filters and then discarded.
    */

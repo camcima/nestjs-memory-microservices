@@ -125,7 +125,7 @@ it('should send welcome email on registration', async () => {
 ```
 
 `emit()` is fire-and-forget:
-- Returns `Promise<void>` that resolves when the handler completes -- including handlers wrapped by interceptors, and every handler registered on the same pattern
+- Returns `Promise<void>` that resolves when the handler completes -- including handlers wrapped by interceptors, and every handler registered on the same pattern (unless an interceptor on one of several same-pattern handlers returns an empty observable; see the [FAQ](faq.md#does-emit-wait-for-the-handler-to-complete))
 - Does **not** throw for unregistered patterns (logs an error instead)
 - Does **not** throw when the handler itself throws, so a failing event handler is invisible to the caller (see [Error Handling](error-handling.md))
 

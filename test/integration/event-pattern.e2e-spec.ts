@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { EventPattern, Payload, Ctx } from '@nestjs/microservices';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
 import { MemoryServer } from '../../src/memory-server';
 import { MemoryContext } from '../../src/memory-context';
 
@@ -23,6 +23,13 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 class PassThroughInterceptor implements NestInterceptor {
   intercept(_context: ExecutionContext, next: CallHandler): Observable<any> {
     return next.handle();
+  }
+}
+
+@Injectable()
+class ShortCircuitInterceptor implements NestInterceptor {
+  intercept(): Observable<any> {
+    return EMPTY;
   }
 }
 
@@ -63,6 +70,12 @@ class OrderEventsController {
   handleRefund(@Payload() data: any, @Ctx() ctx: MemoryContext) {
     receivedPayloads.push(data);
     receivedContexts.push(ctx);
+  }
+
+  @UseInterceptors(ShortCircuitInterceptor)
+  @EventPattern('order.suppressed')
+  handleSuppressed() {
+    completions.push('suppressed');
   }
 
   @EventPattern('order.failed')
@@ -154,6 +167,12 @@ describe('EventPattern integration', () => {
     await expect(server.emit('order.failed', {})).resolves.toBeUndefined();
 
     expect(completions).toEqual(['failed']);
+  });
+
+  it('should resolve when an interceptor short-circuits the handler with EMPTY', async () => {
+    await expect(server.emit('order.suppressed', {})).resolves.toBeUndefined();
+
+    expect(completions).toEqual([]);
   });
 
   it('should expose the normalized object pattern on the context', async () => {
