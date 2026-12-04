@@ -90,14 +90,24 @@ const { app, server } = await createTestingMicroservice({
 const { app, server } = await createTestingMicroservice(OrdersModule);
 ```
 
-To register global guards, pipes, interceptors or filters, use the `configure` option. It runs before the app is initialized; calling `app.useGlobal*()` on the returned `app` is too late and has no effect:
+To register global guards, pipes, interceptors or filters, use the `beforeInit` option. It runs before the app is initialized; calling `app.useGlobal*()` on the returned `app` is too late and has no effect:
 
 ```ts
 const { app, server } = await createTestingMicroservice(OrdersModule, {
-  configure: (app) => {
+  beforeInit: (app) => {
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
   },
 });
+```
+
+To mock a provider, use the `configure` option, which receives the testing module builder before it is compiled. The compiled module is returned as `testingModule`:
+
+```ts
+const { app, server, testingModule } = await createTestingMicroservice(OrdersModule, {
+  configure: (builder) => builder.overrideProvider(MailerService).useValue(mailerMock),
+});
+
+const orders = testingModule.get(OrdersService);
 ```
 
 ## Testing Event Handlers
