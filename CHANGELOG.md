@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.4.0](https://github.com/camcima/nestjs-memory-microservices/compare/v0.3.0...v0.4.0) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* MemoryServer.transportId is undefined by default instead of MEMORY_TRANSPORT, and handlers declared for a specific transport now register. Pass { transportId: MEMORY_TRANSPORT } to keep the old behavior.
+* Node.js 20 is no longer supported; the minimum is now Node.js 22.
+
+### Features
+
+* add provider-override seam and testing module to createTestingMicroservice ([#166](https://github.com/camcima/nestjs-memory-microservices/issues/166)) ([841334f](https://github.com/camcima/nestjs-memory-microservices/commit/841334f06f17a72a2842721b0228ac2242fc8cb8)), closes [#105](https://github.com/camcima/nestjs-memory-microservices/issues/105), references [#163](https://github.com/camcima/nestjs-memory-microservices/issues/163)
+* drop Node.js 20 support ([#154](https://github.com/camcima/nestjs-memory-microservices/issues/154)) ([16da0a0](https://github.com/camcima/nestjs-memory-microservices/commit/16da0a0b278079feeee33b4de7186d469e0ba4fa))
+
+### Bug Fixes
+
+* address review findings (transport-scoped handlers, global enhancers, status) ([#163](https://github.com/camcima/nestjs-memory-microservices/issues/163)) ([15a9b0b](https://github.com/camcima/nestjs-memory-microservices/commit/15a9b0b1bbf8823ccff030726183da724617b993))
+* declare @nestjs/testing as a peer dependency ([#167](https://github.com/camcima/nestjs-memory-microservices/issues/167)) ([67ff790](https://github.com/camcima/nestjs-memory-microservices/commit/67ff790c8a163e1a3743338c4881d6f2eca0bab8))
+* stop accepting logger in createTestingMicroservice's microserviceOptions ([#168](https://github.com/camcima/nestjs-memory-microservices/issues/168)) ([26b84d8](https://github.com/camcima/nestjs-memory-microservices/commit/26b84d86141420f6eb5692d68004bcd0f0c3b272))
+
+### Documentation
+
+* add upgrade notes to the 0.3.0 changelog entry ([95e2b2e](https://github.com/camcima/nestjs-memory-microservices/commit/95e2b2e2e1f13dc4b24e8323b18c79d139d3e750)), references [#101](https://github.com/camcima/nestjs-memory-microservices/issues/101)
+
 ## [0.3.0](https://github.com/camcima/nestjs-memory-microservices/compare/v0.2.1...v0.3.0) (2026-08-19)
 
 ### Bug Fixes
