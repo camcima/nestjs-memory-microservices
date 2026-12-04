@@ -1,17 +1,11 @@
-import {
-  CanActivate,
-  ConsoleLogger,
-  Controller,
-  Injectable,
-  Logger,
-  LoggerService,
-  Module,
-  OnModuleInit,
-} from '@nestjs/common';
+import { CanActivate, Controller, Injectable, Module, OnModuleInit } from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
 import { firstValueFrom, Observable, timeout } from 'rxjs';
 import { MemoryServer } from '../../src/memory-server';
-import { createTestingMicroservice } from '../../src/testing/create-testing-microservice';
+import {
+  createTestingMicroservice,
+  TestingMicroserviceOptions,
+} from '../../src/testing/create-testing-microservice';
 
 // `status` exists from NestJS 11; typed loosely so the specs also compile on NestJS 10.
 const statusOf = (target: object) => (target as { status: Observable<string> }).status;
@@ -164,27 +158,25 @@ describe('createTestingMicroservice', () => {
   });
 
   describe('microserviceOptions option', () => {
-    afterEach(() => {
-      Logger.overrideLogger(new ConsoleLogger());
-    });
-
     it('should pass the options to createNestMicroservice', async () => {
-      const errors: string[] = [];
-      const recordingLogger: LoggerService = {
-        log: () => undefined,
-        warn: () => undefined,
-        error: (message: string) => {
-          errors.push(message);
-        },
-      };
-      const { app, server } = await createTestingMicroservice(HelperTestModule, {
-        microserviceOptions: { logger: recordingLogger },
+      const { app } = await createTestingMicroservice(HelperTestModule, {
+        microserviceOptions: { preview: true },
       });
 
-      await server.emit('no.such.event', {});
+      await expect(app.listen()).rejects.toThrow('preview mode');
 
-      expect(errors).toEqual([expect.stringContaining('Event pattern: no.such.event')]);
       await app.close();
+    });
+
+    it('should not accept a logger, which NestJS would install process-wide', () => {
+      const options: TestingMicroserviceOptions = {
+        microserviceOptions: {
+          // @ts-expect-error -- logger is excluded; call Logger.overrideLogger() explicitly instead
+          logger: false,
+        },
+      };
+
+      expect(options.microserviceOptions).toBeDefined();
     });
   });
 
