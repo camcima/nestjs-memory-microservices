@@ -130,13 +130,13 @@ app.useGlobalFilters(new MyFilter());
 await app.init();
 ```
 
-With `createTestingMicroservice`, pass them in the `configure` option. The helper
+With `createTestingMicroservice`, register them in the `beforeInit` option. The helper
 initializes the app before returning it, so `app.useGlobal*()` calls made on the
 returned `app` have no effect:
 
 ```ts
 const { app, server } = await createTestingMicroservice(OrdersModule, {
-  configure: (app) => {
+  beforeInit: (app) => {
     app.useGlobalGuards(new MyGuard());
     app.useGlobalPipes(new ValidationPipe());
   },

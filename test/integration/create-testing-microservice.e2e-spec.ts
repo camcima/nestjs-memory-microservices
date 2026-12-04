@@ -1,4 +1,13 @@
-import { CanActivate, Controller, Injectable, Module, OnModuleInit } from '@nestjs/common';
+import {
+  CanActivate,
+  ConsoleLogger,
+  Controller,
+  Injectable,
+  Logger,
+  LoggerService,
+  Module,
+  OnModuleInit,
+} from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
 import { firstValueFrom, Observable, timeout } from 'rxjs';
 import { MemoryServer } from '../../src/memory-server';
@@ -94,9 +103,38 @@ describe('createTestingMicroservice', () => {
   );
 
   describe('configure option', () => {
-    it('should apply global guards registered in configure', async () => {
+    it('should apply provider overrides made on the testing module builder', async () => {
       const { app, server } = await createTestingMicroservice(HelperTestModule, {
-        configure: (app) => {
+        configure: (builder) =>
+          builder.overrideProvider(GreetingService).useValue({ greet: () => 'mocked' }),
+      });
+
+      await expect(server.request('helper.greet', { name: 'world' })).resolves.toEqual({
+        message: 'mocked',
+      });
+
+      await app.close();
+    });
+
+    it('should accept a configure callback that returns nothing', async () => {
+      const { app, server } = await createTestingMicroservice(HelperTestModule, {
+        configure: (builder) => {
+          builder.overrideProvider(GreetingService).useValue({ greet: () => 'mocked' });
+        },
+      });
+
+      await expect(server.request('helper.greet', { name: 'world' })).resolves.toEqual({
+        message: 'mocked',
+      });
+
+      await app.close();
+    });
+  });
+
+  describe('beforeInit option', () => {
+    it('should apply global guards registered in beforeInit', async () => {
+      const { app, server } = await createTestingMicroservice(HelperTestModule, {
+        beforeInit: (app) => {
           app.useGlobalGuards(new DenyAllGuard());
         },
       });
@@ -109,9 +147,9 @@ describe('createTestingMicroservice', () => {
       await app.close();
     });
 
-    it('should await an async configure before initializing', async () => {
+    it('should await an async beforeInit before initializing', async () => {
       const { app, server } = await createTestingMicroservice(HelperTestModule, {
-        configure: async (app) => {
+        beforeInit: async (app) => {
           await new Promise((resolve) => setTimeout(resolve, 10));
           app.useGlobalGuards(new DenyAllGuard());
         },
@@ -123,6 +161,39 @@ describe('createTestingMicroservice', () => {
 
       await app.close();
     });
+  });
+
+  describe('microserviceOptions option', () => {
+    afterEach(() => {
+      Logger.overrideLogger(new ConsoleLogger());
+    });
+
+    it('should pass the options to createNestMicroservice', async () => {
+      const errors: string[] = [];
+      const recordingLogger: LoggerService = {
+        log: () => undefined,
+        warn: () => undefined,
+        error: (message: string) => {
+          errors.push(message);
+        },
+      };
+      const { app, server } = await createTestingMicroservice(HelperTestModule, {
+        microserviceOptions: { logger: recordingLogger },
+      });
+
+      await server.emit('no.such.event', {});
+
+      expect(errors).toEqual([expect.stringContaining('Event pattern: no.such.event')]);
+      await app.close();
+    });
+  });
+
+  it('should return the compiled testing module', async () => {
+    const { app, testingModule } = await createTestingMicroservice(HelperTestModule);
+
+    expect(testingModule.get(GreetingService).greet('world')).toBe('hello world');
+
+    await app.close();
   });
 
   describe('when initialization fails', () => {
