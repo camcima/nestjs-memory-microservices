@@ -29,6 +29,7 @@
     "prepare": "lefthook install",
     "prepublishOnly": "pnpm run build",
     "security:audit": "pnpm audit --prod",
+    "test:package": "bash scripts/smoke-test-package.sh",
     "security:secrets": "gitleaks detect --redact --no-banner"
   },
   "keywords": [
@@ -55,6 +56,7 @@
     "@nestjs/common": "^10.0.0 || ^11.0.0",
     "@nestjs/core": "^10.0.0 || ^11.0.0",
     "@nestjs/microservices": "^10.0.0 || ^11.0.0",
+    "@nestjs/testing": "^10.0.0 || ^11.0.0",
     "reflect-metadata": "^0.1.13 || ^0.2.0",
     "rxjs": "^7.0.0"
   },

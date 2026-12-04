@@ -48,6 +48,7 @@ pnpm add -D @camcima/nestjs-memory-microservices
 
 ```bash
 pnpm add @nestjs/common @nestjs/core @nestjs/microservices rxjs reflect-metadata
+pnpm add -D @nestjs/testing
 ```
 
 ## Quick Start
