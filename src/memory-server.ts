@@ -1,11 +1,42 @@
-import { CustomTransportStrategy, MessageHandler, MsPattern, Server } from '@nestjs/microservices';
-import { isObservable, lastValueFrom } from 'rxjs';
+import {
+  CustomTransportStrategy,
+  MessageHandler,
+  MsPattern,
+  Server,
+  Transport,
+} from '@nestjs/microservices';
+import { isObservable, lastValueFrom, ReplaySubject } from 'rxjs';
 import { MemoryContext } from './memory-context';
 
 export const MEMORY_TRANSPORT = Symbol('MEMORY_TRANSPORT');
 
+export interface MemoryServerOptions {
+  /**
+   * Restricts which handlers NestJS registers on this server. Left undefined
+   * (the default), every handler registers, including those declared for a
+   * specific transport such as `@EventPattern('x', Transport.RMQ)` or
+   * `@GrpcMethod()`. When set, NestJS registers only handlers that declare no
+   * transport or declare exactly this one.
+   */
+  transportId?: Transport | symbol;
+}
+
 export class MemoryServer extends Server implements CustomTransportStrategy {
-  public readonly transportId = MEMORY_TRANSPORT;
+  public readonly transportId?: Transport | symbol;
+
+  constructor(options: MemoryServerOptions = {}) {
+    super();
+    this.transportId = options.transportId;
+    // An in-process transport is connected from the start. Real transports
+    // report 'connected' once their broker connection is up; without this,
+    // awaiting app.status would hang forever.
+    this.statusSubject?.next('connected');
+  }
+
+  /** `Server._status$` exists from NestJS 11; on NestJS 10 this is undefined. */
+  private get statusSubject(): ReplaySubject<string> | undefined {
+    return (this as unknown as { _status$?: ReplaySubject<string> })._status$;
+  }
 
   public listen(callback: () => void): void {
     callback();
@@ -13,6 +44,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
 
   public close(): void {
     this.messageHandlers.clear();
+    this.statusSubject?.complete();
   }
 
   public on<EventKey extends string, EventCallback extends Function>(
@@ -30,6 +62,10 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
    * Fire-and-forget: invokes every @EventPattern handler registered for the
    * pattern through the full NestJS pipeline (guards, interceptors, pipes,
    * filters) and resolves once they have all run to completion.
+   *
+   * Exception: if an interceptor on one of several same-pattern handlers
+   * returns an empty observable, NestJS's `forkJoin` stops waiting for the
+   * others and this resolves early. Real transports behave the same way.
    *
    * Like a real transport, this never rejects -- handler errors are routed
    * through the exception filters and then discarded.

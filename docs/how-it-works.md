@@ -55,7 +55,8 @@ src/
 The core class. It extends `Server` and implements `CustomTransportStrategy`:
 
 - **`listen(callback)`** -- Called by NestJS during bootstrap. Signals readiness immediately (no connection to establish).
-- **`close()`** -- Clears all registered handlers.
+- **`status`** -- Emits `'connected'` from the moment the server is created (NestJS 11+).
+- **`close()`** -- Clears all registered handlers and completes `status`.
 - **`emit(pattern, data)`** -- Looks up and invokes all `@EventPattern` handlers for the pattern, awaiting each to completion.
 - **`request(pattern, data)`** -- Looks up the `@MessagePattern` handler from `messageHandlers`, invokes it, and collects the result using RxJS `lastValueFrom()`.
 
@@ -99,7 +100,7 @@ Both `emit()` and `request()` normalize the pattern, look the handler up in
 1. Looks up the handler by normalized pattern
 2. If no handler is found, logs an error and returns (does not throw)
 3. Invokes the handler with the data and context
-4. Awaits completion, including every handler chained onto the same pattern
+4. Awaits completion, including every handler chained onto the same pattern (see the `EMPTY` caveat below)
 5. Swallows any error the pipeline produced -- events are fire-and-forget
 
 ### Message Handlers (`request`)
@@ -129,6 +130,13 @@ So `MemoryServer` implements the dispatch itself and awaits the stream with
 `lastValueFrom()`. Without this, `await server.emit(...)` would resolve before an
 intercepted handler had run, and whether your test passed would depend on whether an
 unrelated logging interceptor happened to be registered.
+
+One case this cannot cover: `forkJoin` completes as soon as any of its sources
+completes without emitting. If an interceptor on one of several same-pattern
+handlers returns `EMPTY`, NestJS's `forkJoin` finishes immediately and stops waiting
+for the other handlers, so `emit()` resolves while they may still be running. The
+`forkJoin` is built inside NestJS before `MemoryServer` sees the stream, and real
+transports behave the same way.
 
 ## What This Means for Testing
 

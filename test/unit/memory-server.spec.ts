@@ -1,5 +1,9 @@
 import { MessageHandler } from '@nestjs/microservices';
+import { firstValueFrom, lastValueFrom, Observable, timeout } from 'rxjs';
 import { MemoryServer, MEMORY_TRANSPORT } from '../../src/memory-server';
+
+// `status` exists from NestJS 11; typed loosely so the specs also compile on NestJS 10.
+const statusOf = (target: object) => (target as { status: Observable<string> }).status;
 
 describe('MemoryServer', () => {
   let server: MemoryServer;
@@ -9,9 +13,14 @@ describe('MemoryServer', () => {
   });
 
   describe('transportId', () => {
-    it('should have a symbol transport ID', () => {
-      expect(typeof server.transportId).toBe('symbol');
-      expect(server.transportId).toBe(MEMORY_TRANSPORT);
+    it('should be undefined by default so NestJS registers every handler', () => {
+      expect(server.transportId).toBeUndefined();
+    });
+
+    it('should use the transportId passed in the options', () => {
+      expect(new MemoryServer({ transportId: MEMORY_TRANSPORT }).transportId).toBe(
+        MEMORY_TRANSPORT,
+      );
     });
   });
 
@@ -33,6 +42,18 @@ describe('MemoryServer', () => {
 
       server.close();
       expect(server.getHandlers().size).toBe(0);
+    });
+  });
+
+  // Server.status was added in NestJS 11.
+  describe.skipIf(!('status' in MemoryServer.prototype))('status', () => {
+    it("should report 'connected' as soon as the server is created", async () => {
+      await expect(firstValueFrom(statusOf(server).pipe(timeout(100)))).resolves.toBe('connected');
+    });
+
+    it('should complete when the server is closed', async () => {
+      server.close();
+      await expect(lastValueFrom(statusOf(server).pipe(timeout(100)))).resolves.toBe('connected');
     });
   });
 

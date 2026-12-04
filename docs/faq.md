@@ -130,6 +130,19 @@ app.useGlobalFilters(new MyFilter());
 await app.init();
 ```
 
+With `createTestingMicroservice`, pass them in the `configure` option. The helper
+initializes the app before returning it, so `app.useGlobal*()` calls made on the
+returned `app` have no effect:
+
+```ts
+const { app, server } = await createTestingMicroservice(OrdersModule, {
+  configure: (app) => {
+    app.useGlobalGuards(new MyGuard());
+    app.useGlobalPipes(new ValidationPipe());
+  },
+});
+```
+
 ### Can I use dependency injection in guards/interceptors?
 
 Yes, if you register them via the module system instead of `app.useGlobal*()`:
@@ -148,11 +161,19 @@ class AppModule {}
 
 ### Does `emit()` wait for the handler to complete?
 
-Yes, in every case: plain async handlers, handlers wrapped by interceptors, and
-multiple handlers registered on the same pattern. `emit()` returns a `Promise<void>`
+Yes: plain async handlers, handlers wrapped by interceptors, and multiple handlers
+registered on the same pattern, with one exception described below. `emit()` returns a `Promise<void>`
 that resolves only once they have all finished. This is different from real brokers
 where `emit` is truly fire-and-forget, and it is what lets you assert side effects
 immediately after awaiting.
+
+**Exception:** when several handlers share a pattern and an interceptor on one of
+them returns an empty observable (for example `return EMPTY`, or a `filter()` that
+drops the value), `emit()` can resolve before the other handlers finish. NestJS
+combines same-pattern handlers with `forkJoin`, which stops waiting as soon as one
+of them completes without a value. Real transports behave the same way, so this is
+not specific to the in-memory transport. Avoid the combination, or make the
+interceptor emit a value (e.g. `of(undefined)`) instead of `EMPTY`.
 
 ### Does `emit()` throw if the handler throws?
 

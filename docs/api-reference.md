@@ -11,20 +11,25 @@ import { MemoryServer } from '@camcima/nestjs-memory-microservices';
 ### Constructor
 
 ```ts
-const server = new MemoryServer();
+const server = new MemoryServer(options?: MemoryServerOptions);
 ```
 
-No arguments. The server starts empty and handlers are registered when NestJS initializes the microservice app.
+The server starts empty and handlers are registered when NestJS initializes the microservice app.
+
+**Options:**
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `transportId` | `Transport \| symbol` | `undefined` | Restricts which handlers register. Leave it unset to register every handler, including ones declared for a specific transport (`@EventPattern('x', Transport.RMQ)`, `@GrpcMethod()`). When set, NestJS registers only handlers that declare no transport or declare exactly this one. |
 
 ### Properties
 
 #### `transportId`
 
 ```ts
-readonly transportId: symbol
+readonly transportId?: Transport | symbol
 ```
 
-A unique symbol (`MEMORY_TRANSPORT`) identifying this transport. Used internally by NestJS.
+The value passed in the `transportId` option, or `undefined` by default. NestJS compares it against the transport each handler declares; when it is `undefined`, every handler registers.
 
 ### Methods
 
@@ -46,6 +51,7 @@ Fire-and-forget: invokes all `@EventPattern` handlers for the given pattern thro
 
 **Behavior:**
 - Waits for the handler to finish -- including handlers wrapped by interceptors and every handler chained onto the same pattern
+  - Exception: if several handlers share a pattern and an interceptor on one of them returns an empty observable (`EMPTY`), NestJS's `forkJoin` stops waiting for the others, so `emit()` can resolve before they finish. Real transports behave the same way.
 - Resolves normally even if no handler is registered (matches NestJS behavior -- logs an error)
 - Resolves normally even if the handler throws (events are fire-and-forget); the error still passes through your exception filters
 - Object pattern keys are sorted during normalization, so key order does not affect matching
@@ -151,6 +157,16 @@ No-op implementation. Real transports use this for connection events (`'connect'
 
 ---
 
+#### `status`
+
+```ts
+get status(): Observable<string>
+```
+
+Inherited from `Server` (NestJS 11+) and exposed as `app.status`. Emits `'connected'` as soon as the server is created, since there is no connection to establish, and completes when the server is closed. Code that waits for `firstValueFrom(app.status)` resolves immediately.
+
+---
+
 #### `unwrap()`
 
 ```ts
@@ -229,11 +245,17 @@ Returns the argument at the given index. Index `0` returns the pattern string.
 import { MEMORY_TRANSPORT } from '@camcima/nestjs-memory-microservices';
 ```
 
-A `Symbol` used as the `transportId` for `MemoryServer`. You can use this if you need to identify the transport type programmatically.
+A `Symbol` you can pass as the `transportId` option to scope a `MemoryServer` to handlers that declare no transport:
+
+```ts
+const server = new MemoryServer({ transportId: MEMORY_TRANSPORT });
+```
+
+`MemoryServer` does not use it by default. Versions up to 0.3.0 did, which silently dropped every handler declared with an explicit transport.
 
 ---
 
-## createTestingMicroservice(moduleOrMetadata)
+## createTestingMicroservice(moduleOrMetadata, options?)
 
 ```ts
 import { createTestingMicroservice } from '@camcima/nestjs-memory-microservices';
@@ -244,6 +266,7 @@ Convenience function that wraps the boilerplate of creating a `MemoryServer`, co
 ```ts
 async function createTestingMicroservice(
   moduleOrMetadata: Type<any> | ModuleMetadata,
+  options?: TestingMicroserviceOptions,
 ): Promise<TestingMicroserviceResult>
 ```
 
@@ -251,6 +274,11 @@ async function createTestingMicroservice(
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `moduleOrMetadata` | `Type<any> \| ModuleMetadata` | A module class or metadata object with `controllers`, `providers`, `imports` |
+| `options.configure` | `(app: INestMicroservice) => void \| Promise<void>` | Runs after the app is created and before `app.init()`. Register global guards, pipes, interceptors and filters here. |
+
+The helper initializes the app before returning it, and NestJS ignores `app.useGlobal*()` calls made after initialization (it only logs a warning). Register global enhancers in `configure`, or as `APP_GUARD` / `APP_PIPE` / `APP_INTERCEPTOR` / `APP_FILTER` providers.
+
+If compiling or initializing the module throws, the helper rejects with that error. When initialization fails it first closes the transport, but NestJS cannot run `onModuleDestroy` hooks for an app that never finished initializing, so resources opened by providers that did initialize are not released.
 
 **Returns:** `Promise<{ app: INestMicroservice, server: MemoryServer }>`
 
@@ -265,6 +293,14 @@ const { app, server } = await createTestingMicroservice({
 
 // With a module class
 const { app, server } = await createTestingMicroservice(OrdersModule);
+
+// With global enhancers
+const { app, server } = await createTestingMicroservice(OrdersModule, {
+  configure: (app) => {
+    app.useGlobalGuards(new ApiKeyGuard());
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  },
+});
 
 // Always close when done
 await app.close();
