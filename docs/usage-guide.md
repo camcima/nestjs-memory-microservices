@@ -10,6 +10,7 @@ The library has **zero production dependencies**. It requires these peer depende
 
 ```bash
 pnpm add @nestjs/common @nestjs/core @nestjs/microservices rxjs reflect-metadata
+pnpm add -D @nestjs/testing
 ```
 
 ## Setup

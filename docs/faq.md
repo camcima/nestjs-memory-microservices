@@ -57,12 +57,16 @@ No. Mocks simulate behavior. `MemoryServer` runs the **real NestJS pipeline code
   "@nestjs/common": "^10.0.0 || ^11.0.0",
   "@nestjs/core": "^10.0.0 || ^11.0.0",
   "@nestjs/microservices": "^10.0.0 || ^11.0.0",
+  "@nestjs/testing": "^10.0.0 || ^11.0.0",
   "reflect-metadata": "^0.1.13 || ^0.2.0",
   "rxjs": "^7.0.0"
 }
 ```
 
-You almost certainly already have these if you're building a NestJS microservice.
+You almost certainly already have these if you're building and testing a NestJS
+microservice. `@nestjs/testing` is required because the package entry point loads
+`createTestingMicroservice`, which uses it; versions up to 0.3.0 used it without
+declaring it.
 
 ### Does this work with NestJS 10?
 
