@@ -276,9 +276,21 @@ async function createTestingMicroservice(
 | `moduleOrMetadata` | `Type<any> \| ModuleMetadata` | A module class or metadata object with `controllers`, `providers`, `imports` |
 | `options.configure` | `(builder: TestingModuleBuilder) => TestingModuleBuilder \| void` | Receives the testing module builder before `.compile()`. Use it for `overrideProvider()`, `overrideGuard()` and the other overrides. |
 | `options.beforeInit` | `(app: INestMicroservice) => void \| Promise<void>` | Runs after the app is created and before `app.init()`. Register global guards, pipes, interceptors and filters here. |
-| `options.microserviceOptions` | `TestingMicroserviceAppOptions` | Extra options for `createNestMicroservice()`, such as `logger`. The transport is always the helper's `MemoryServer`. |
+| `options.microserviceOptions` | `TestingMicroserviceAppOptions` | Extra options for `createNestMicroservice()`, such as `bufferLogs` or `logger` (see the note below). The transport is always the helper's `MemoryServer`. |
 
 The helper initializes the app before returning it, and NestJS ignores `app.useGlobal*()` calls made after initialization (it only logs a warning). Register global enhancers in `beforeInit`, or as `APP_GUARD` / `APP_PIPE` / `APP_INTERCEPTOR` / `APP_FILTER` providers.
+
+**`logger` applies to the whole process.** NestJS installs it with the static `Logger.overrideLogger()`, so it stays in effect after `app.close()` and for every later test in the same file. That matters most for a silent logger: `emit()` reports an unregistered pattern only through the logger, so a mistyped pattern would go unnoticed. Restore the default after the tests that set it:
+
+```ts
+import { ConsoleLogger, Logger } from '@nestjs/common';
+
+afterEach(() => {
+  Logger.overrideLogger(new ConsoleLogger());
+});
+```
+
+`app.useLogger()` and `NestFactory.create({ logger })` change the same global logger, so they are not a scoped alternative.
 
 If compiling or initializing the module throws, the helper rejects with that error. When initialization fails it first closes the transport, but NestJS cannot run `onModuleDestroy` hooks for an app that never finished initializing, so resources opened by providers that did initialize are not released.
 

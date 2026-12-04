@@ -34,8 +34,12 @@ export interface TestingMicroserviceOptions {
    */
   beforeInit?: (app: INestMicroservice) => void | Promise<void>;
   /**
-   * Extra options for `createNestMicroservice()`, such as `logger`. The
+   * Extra options for `createNestMicroservice()`, such as `bufferLogs`. The
    * transport is always the helper's `MemoryServer`.
+   *
+   * `logger` is applied process-wide through `Logger.overrideLogger()` and is
+   * not undone by `app.close()`. Restore it in `afterEach`, e.g.
+   * `Logger.overrideLogger(new ConsoleLogger())`.
    */
   microserviceOptions?: TestingMicroserviceAppOptions;
 }
