@@ -3,13 +3,19 @@ import { Test, TestingModule, TestingModuleBuilder } from '@nestjs/testing';
 import { MemoryServer } from '../memory-server';
 
 /**
- * The options `createNestMicroservice()` accepts (`logger`, `bufferLogs`, ...).
- * Derived from the method because `@nestjs/common` does not export the type
- * from its package root in NestJS 10 or 11.
+ * The options `createNestMicroservice()` accepts (`bufferLogs`, `snapshot`,
+ * ...), derived from the method because `@nestjs/common` does not export the
+ * type from its package root in NestJS 10 or 11.
+ *
+ * `logger` is excluded: NestJS installs it process-wide with the static
+ * `Logger.overrideLogger()`, and nothing undoes that on `app.close()`, so a
+ * helper option would hide a global side effect. Call
+ * `Logger.overrideLogger()` yourself where the effect is visible, and restore
+ * it in `afterEach`.
  */
 export type TestingMicroserviceAppOptions = Omit<
   Parameters<TestingModule['createNestMicroservice']>[0],
-  'strategy'
+  'strategy' | 'logger'
 >;
 
 export interface TestingMicroserviceResult {
@@ -35,11 +41,8 @@ export interface TestingMicroserviceOptions {
   beforeInit?: (app: INestMicroservice) => void | Promise<void>;
   /**
    * Extra options for `createNestMicroservice()`, such as `bufferLogs`. The
-   * transport is always the helper's `MemoryServer`.
-   *
-   * `logger` is applied process-wide through `Logger.overrideLogger()` and is
-   * not undone by `app.close()`. Restore it in `afterEach`, e.g.
-   * `Logger.overrideLogger(new ConsoleLogger())`.
+   * transport is always the helper's `MemoryServer`, and `logger` is not
+   * accepted (see `TestingMicroserviceAppOptions`).
    */
   microserviceOptions?: TestingMicroserviceAppOptions;
 }

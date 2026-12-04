@@ -276,14 +276,18 @@ async function createTestingMicroservice(
 | `moduleOrMetadata` | `Type<any> \| ModuleMetadata` | A module class or metadata object with `controllers`, `providers`, `imports` |
 | `options.configure` | `(builder: TestingModuleBuilder) => TestingModuleBuilder \| void` | Receives the testing module builder before `.compile()`. Use it for `overrideProvider()`, `overrideGuard()` and the other overrides. |
 | `options.beforeInit` | `(app: INestMicroservice) => void \| Promise<void>` | Runs after the app is created and before `app.init()`. Register global guards, pipes, interceptors and filters here. |
-| `options.microserviceOptions` | `TestingMicroserviceAppOptions` | Extra options for `createNestMicroservice()`, such as `bufferLogs` or `logger` (see the note below). The transport is always the helper's `MemoryServer`. |
+| `options.microserviceOptions` | `TestingMicroserviceAppOptions` | Extra options for `createNestMicroservice()`, such as `bufferLogs` or `snapshot`. The transport is always the helper's `MemoryServer`, and `logger` is not accepted (see the note below). |
 
 The helper initializes the app before returning it, and NestJS ignores `app.useGlobal*()` calls made after initialization (it only logs a warning). Register global enhancers in `beforeInit`, or as `APP_GUARD` / `APP_PIPE` / `APP_INTERCEPTOR` / `APP_FILTER` providers.
 
-**`logger` applies to the whole process.** NestJS installs it with the static `Logger.overrideLogger()`, so it stays in effect after `app.close()` and for every later test in the same file. That matters most for a silent logger: `emit()` reports an unregistered pattern only through the logger, so a mistyped pattern would go unnoticed. Restore the default after the tests that set it:
+**Why `logger` is not accepted.** NestJS installs a logger with the static `Logger.overrideLogger()`, so it applies to the whole process and stays in effect after `app.close()`, for every later test in the same file. That matters most for a silent logger: `emit()` reports an unregistered pattern only through the logger, so a mistyped pattern would go unnoticed. To silence or record logs, call `Logger.overrideLogger()` yourself, where the global effect is visible, and restore the default afterwards:
 
 ```ts
 import { ConsoleLogger, Logger } from '@nestjs/common';
+
+beforeEach(() => {
+  Logger.overrideLogger(false); // or a recording LoggerService
+});
 
 afterEach(() => {
   Logger.overrideLogger(new ConsoleLogger());
