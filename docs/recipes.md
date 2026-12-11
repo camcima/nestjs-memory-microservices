@@ -42,11 +42,10 @@ describe('OrdersController', () => {
           useValue: {
             processNewOrder: jest.fn(),
             findById: jest.fn().mockResolvedValue({
-              id: 'order-1', status: 'shipped',
+              id: 'order-1',
+              status: 'shipped',
             }),
-            findByUser: jest.fn().mockResolvedValue([
-              { id: 'order-1' }, { id: 'order-2' },
-            ]),
+            findByUser: jest.fn().mockResolvedValue([{ id: 'order-1' }, { id: 'order-2' }]),
           },
         },
       ],
@@ -112,9 +111,10 @@ beforeAll(async () => {
 });
 
 it('should reject requests without API key', async () => {
-  await expect(
-    server.request('get.order', { id: '42' }),
-  ).rejects.toMatchObject({ status: 'error', message: 'Forbidden resource' });
+  await expect(server.request('get.order', { id: '42' })).rejects.toMatchObject({
+    status: 'error',
+    message: 'Forbidden resource',
+  });
 });
 
 it('should accept requests with valid API key', async () => {
@@ -158,11 +158,13 @@ it('should wrap all responses in an envelope', async () => {
 ## Recipe 4: Testing Global Pipes
 
 ```ts
-app.useGlobalPipes(new ValidationPipe({
-  whitelist: true,
-  forbidNonWhitelisted: true,
-  transform: true,
-}));
+app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }),
+);
 
 it('should reject payloads with extra fields', async () => {
   await expect(
@@ -181,9 +183,8 @@ it('should reject payloads with extra fields', async () => {
 @Catch()
 class GlobalExceptionFilter implements RpcExceptionFilter {
   catch(exception: any): Observable<any> {
-    const message = exception instanceof RpcException
-      ? exception.getError()
-      : 'Internal server error';
+    const message =
+      exception instanceof RpcException ? exception.getError() : 'Internal server error';
     return throwError(() => ({
       error: true,
       message,
@@ -197,9 +198,7 @@ class GlobalExceptionFilter implements RpcExceptionFilter {
 app.useGlobalFilters(new GlobalExceptionFilter());
 
 it('should format all errors consistently', async () => {
-  await expect(
-    server.request('will.crash', {}),
-  ).rejects.toMatchObject({
+  await expect(server.request('will.crash', {})).rejects.toMatchObject({
     error: true,
     message: expect.any(String),
     timestamp: expect.any(String),

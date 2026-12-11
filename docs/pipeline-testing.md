@@ -45,9 +45,7 @@ it('should allow admin access', async () => {
 });
 
 it('should block non-admin access', async () => {
-  await expect(
-    server.request('admin.action', { role: 'user' }),
-  ).rejects.toMatchObject({
+  await expect(server.request('admin.action', { role: 'user' })).rejects.toMatchObject({
     status: 'error',
     message: 'Forbidden resource',
   });
@@ -104,9 +102,9 @@ it('should accept valid payloads', async () => {
 });
 
 it('should reject missing required fields', async () => {
-  await expect(
-    server.request('create.order', { amount: 49.99 }),
-  ).rejects.toMatchObject({ status: 'error' });
+  await expect(server.request('create.order', { amount: 49.99 })).rejects.toMatchObject({
+    status: 'error',
+  });
 });
 
 it('should reject wrong types', async () => {
@@ -152,9 +150,7 @@ class LoggingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     console.log('Before handler...');
     const start = Date.now();
-    return next.handle().pipe(
-      tap(() => console.log(`After handler (${Date.now() - start}ms)`)),
-    );
+    return next.handle().pipe(tap(() => console.log(`After handler (${Date.now() - start}ms)`)));
   }
 }
 ```
@@ -168,9 +164,7 @@ import { Observable, map } from 'rxjs';
 @Injectable()
 class WrapResponseInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    return next.handle().pipe(
-      map((data) => ({ data, transformed: true })),
-    );
+    return next.handle().pipe(map((data) => ({ data, transformed: true })));
   }
 }
 ```
@@ -238,9 +232,7 @@ throwError(@Payload() data: any): never {
 
 ```ts
 it('should propagate RpcException', async () => {
-  await expect(
-    server.request('will.throw', { id: '42' }),
-  ).rejects.toMatchObject({
+  await expect(server.request('will.throw', { id: '42' })).rejects.toMatchObject({
     status: 'error',
     message: 'Order 42 not found',
   });
@@ -276,9 +268,7 @@ doSomething(@Payload() data: any): never {
 
 ```ts
 it('should use custom filter to transform the error', async () => {
-  await expect(
-    server.request('filtered.action', { id: '99' }),
-  ).rejects.toEqual({
+  await expect(server.request('filtered.action', { id: '99' })).rejects.toEqual({
     customError: true,
     message: 'Cannot process 99',
     code: 'CUSTOM_ERROR',
@@ -299,9 +289,7 @@ crash(): never {
 
 ```ts
 it('should propagate generic errors', async () => {
-  await expect(
-    server.request('will.crash', {}),
-  ).rejects.toBeDefined();
+  await expect(server.request('will.crash', {})).rejects.toBeDefined();
 });
 ```
 

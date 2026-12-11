@@ -7,7 +7,6 @@
 <br>
 
 [![CI](https://github.com/camcima/nestjs-memory-microservices/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/camcima/nestjs-memory-microservices/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/camcima/nestjs-memory-microservices/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/camcima/nestjs-memory-microservices/actions/workflows/codeql.yml)
 [![codecov](https://codecov.io/gh/camcima/nestjs-memory-microservices/graph/badge.svg)](https://codecov.io/gh/camcima/nestjs-memory-microservices)
 [![npm version](https://img.shields.io/npm/v/@camcima/nestjs-memory-microservices)](https://www.npmjs.com/package/@camcima/nestjs-memory-microservices)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -22,11 +21,11 @@ An in-memory NestJS microservice transport for testing. Full pipeline, zero brok
 
 Testing `@nestjs/microservices` handlers is painful:
 
-| Approach | Guards | Pipes | Interceptors | Filters | Broker needed? |
-|----------|--------|-------|--------------|---------|----------------|
-| Direct method call | No | No | No | No | No |
-| `ClientProxy` + emulator | Yes | Yes | Yes | Yes | **Yes** |
-| **MemoryServer** | **Yes** | **Yes** | **Yes** | **Yes** | **No** |
+| Approach                 | Guards  | Pipes   | Interceptors | Filters | Broker needed? |
+| ------------------------ | ------- | ------- | ------------ | ------- | -------------- |
+| Direct method call       | No      | No      | No           | No      | No             |
+| `ClientProxy` + emulator | Yes     | Yes     | Yes          | Yes     | **Yes**        |
+| **MemoryServer**         | **Yes** | **Yes** | **Yes**      | **Yes** | **No**         |
 
 - **Direct method calls** bypass the entire NestJS pipeline -- you're testing a function, not your microservice.
 - **Real brokers / emulators** are slow, require infrastructure, and return async fire-and-forget results you can't inspect.
@@ -142,22 +141,22 @@ const app = module.createNestMicroservice({ strategy: server });
 
 ## Compatibility
 
-| Dependency | Version |
-|-----------|---------|
-| Node.js | >= 22.12.0 |
-| NestJS | ^10.0.0 \|\| ^11.0.0 |
-| TypeScript | >= 5.0 |
-| RxJS | ^7.0.0 |
+| Dependency | Version              |
+| ---------- | -------------------- |
+| Node.js    | >= 22.12.0           |
+| NestJS     | ^10.0.0 \|\| ^11.0.0 |
+| TypeScript | >= 5.0               |
+| RxJS       | ^7.0.0               |
 
 ## Security
 
 ### CI
 
-| Tool | Purpose | Trigger |
-|------|---------|---------|
-| **CodeQL** | Static analysis for security vulnerabilities | Push/PR to `main`, weekly schedule |
-| **OSV-Scanner** | Dependency vulnerability scanning (production deps only) | Push/PR to `main` |
-| **Dependabot** | Automated dependency and GitHub Actions updates | Weekly |
+| Tool            | Purpose                                                     | Trigger                            |
+| --------------- | ----------------------------------------------------------- | ---------------------------------- |
+| **CodeQL**      | Static analysis for security vulnerabilities                | Push/PR to `main`, weekly schedule |
+| **OSV-Scanner** | Dependency vulnerability scanning (blocking, full lockfile) | Push/PR to `main`, weekly schedule |
+| **Dependabot**  | Automated dependency and GitHub Actions updates             | Weekly                             |
 
 ### Local (via Lefthook)
 

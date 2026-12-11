@@ -1,0 +1,41 @@
+# Standard supply-chain settings shared by the camcima libraries; the drift
+# check compares the three settings below.
+
+# Refuse package versions published less than 7 days ago (minutes), so a hijacked release has time to be caught.
+minimumReleaseAge: 10080
+
+# Refuse transitive dependencies that resolve to git or tarball URLs instead of the registry.
+blockExoticSubdeps: true
+
+# Fail installs when a package's trust evidence (provenance/publisher) is weaker than in an earlier release.
+trustPolicy: no-downgrade
+
+# Add `trustPolicyExclude` entries only with a reason (advisory or why the
+# package lacks provenance) and a date.
+
+# Lifecycle scripts are denied by default. Every entry is true/false with a reason.
+allowBuilds:
+  # Hooks must install: `prepare` runs `lefthook install`.
+  lefthook: true
+  # postinstall fetches the native binary vitest/unplugin-swc use to transform TypeScript.
+  '@swc/core': true
+  # postinstall fetches the native binary vitest uses (via vite).
+  esbuild: true
+  # The Nest 10 release that nestjs-compat installs runs a funding-message postinstall;
+  # not needed, and pnpm 11 fails the install on an unreviewed build script.
+  '@nestjs/core': false
+
+# Security floors for dev-only transitive dependencies. They are not published, so
+# they only protect this repo's own installs (and `security:audit` is --prod, so it
+# will not catch a regression here). Carried over from the former package.json
+# `pnpm.overrides` on 2026-12-10; the original advisory notes were not recorded, so
+# each entry is a version floor for a known advisory against the dev tree.
+overrides:
+  basic-ftp@<6.2.4: '>=6.2.4'
+  defu@<6.1.5: '>=6.1.5'
+  esbuild@<0.28.1: '>=0.28.1'
+  lodash@<4.18.0: '>=4.18.0'
+  multer@<2.5.0: '>=2.5.0'
+  postcss@<8.5.23: '>=8.5.23'
+  undici@<8.12.2: '>=8.12.2'
+  vite@<7.3.7: '>=7.3.7 <8'

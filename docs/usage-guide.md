@@ -136,6 +136,7 @@ it('should send welcome email on registration', async () => {
 ```
 
 `emit()` is fire-and-forget:
+
 - Returns `Promise<void>` that resolves when the handler completes -- including handlers wrapped by interceptors, and every handler registered on the same pattern (unless an interceptor on one of several same-pattern handlers returns an empty observable; see the [FAQ](faq.md#does-emit-wait-for-the-handler-to-complete))
 - Does **not** throw for unregistered patterns (logs an error instead)
 - Does **not** throw when the handler itself throws, so a failing event handler is invisible to the caller (see [Error Handling](error-handling.md))
@@ -167,6 +168,7 @@ it('should return user by id', async () => {
 ```
 
 `request()` returns the handler's response:
+
 - Returns `Promise<T>` that resolves with the handler's return value
 - **Throws** with a descriptive error for unregistered patterns
 - Works with handlers that return plain values, Promises, or Observables
@@ -221,13 +223,14 @@ import { MemoryContext } from '@camcima/nestjs-memory-microservices';
 class LoggingController {
   @EventPattern('audit.log')
   handleAudit(@Payload() data: any, @Ctx() ctx: MemoryContext) {
-    console.log(`Pattern: ${ctx.getPattern()}`);  // 'audit.log'
-    console.log(`Args: ${ctx.getArgs()}`);         // ['audit.log']
+    console.log(`Pattern: ${ctx.getPattern()}`); // 'audit.log'
+    console.log(`Args: ${ctx.getArgs()}`); // ['audit.log']
   }
 }
 ```
 
 `MemoryContext` extends `BaseRpcContext` and provides:
+
 - `getPattern()` -- the matched pattern string
 - `getArgs()` -- the raw args array
 - `getArgByIndex(index)` -- a specific arg by index
@@ -261,8 +264,8 @@ Because `MemoryServer` runs through the full pipeline, you can test with real se
 const module = await Test.createTestingModule({
   controllers: [OrdersController],
   providers: [
-    OrdersService,          // Real service
-    PaymentService,         // Real service
+    OrdersService, // Real service
+    PaymentService, // Real service
     {
       provide: StripeClient, // Mock only the external dependency
       useValue: mockStripeClient,

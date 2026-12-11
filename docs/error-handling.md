@@ -112,26 +112,20 @@ Because pipeline errors are plain objects (not `Error` instances), use `.rejects
 
 ```ts
 // CORRECT -- match against the plain object
-await expect(
-  server.request('admin.action', { role: 'user' }),
-).rejects.toMatchObject({
+await expect(server.request('admin.action', { role: 'user' })).rejects.toMatchObject({
   status: 'error',
   message: 'Forbidden resource',
 });
 
 // CORRECT -- exact match
-await expect(
-  server.request('filtered.action', { id: '99' }),
-).rejects.toEqual({
+await expect(server.request('filtered.action', { id: '99' })).rejects.toEqual({
   customError: true,
   message: 'Cannot process 99',
   code: 'CUSTOM_ERROR',
 });
 
 // WRONG -- .toThrow() expects an Error instance
-await expect(
-  server.request('admin.action', { role: 'user' }),
-).rejects.toThrow();  // May not work as expected
+await expect(server.request('admin.action', { role: 'user' })).rejects.toThrow(); // May not work as expected
 ```
 
 ### Partial Matching
@@ -139,9 +133,7 @@ await expect(
 Use `.toMatchObject()` when you only care about certain fields:
 
 ```ts
-await expect(
-  server.request('create.order', { amount: 'bad' }),
-).rejects.toMatchObject({
+await expect(server.request('create.order', { amount: 'bad' })).rejects.toMatchObject({
   status: 'error',
 });
 ```
@@ -151,9 +143,7 @@ await expect(
 Use `.rejects.toBeDefined()` for a loose check:
 
 ```ts
-await expect(
-  server.request('will.crash', {}),
-).rejects.toBeDefined();
+await expect(server.request('will.crash', {})).rejects.toBeDefined();
 ```
 
 ## Unregistered Pattern Errors
@@ -172,9 +162,9 @@ await server.emit('unknown.event', { data: 'test' });
 `request()` throws a standard `Error` (not a plain object) for unregistered patterns. This error includes debugging information:
 
 ```ts
-await expect(
-  server.request('unknown.pattern', {}),
-).rejects.toThrow('No handler found for pattern: unknown.pattern');
+await expect(server.request('unknown.pattern', {})).rejects.toThrow(
+  'No handler found for pattern: unknown.pattern',
+);
 ```
 
 The error message also lists all registered patterns:
@@ -195,9 +185,9 @@ This is a `MemoryServer`-specific error (not from the NestJS pipeline), so it is
 those produce no response:
 
 ```ts
-await expect(
-  server.request('order.created', {}),
-).rejects.toThrow('is registered as an @EventPattern handler');
+await expect(server.request('order.created', {})).rejects.toThrow(
+  'is registered as an @EventPattern handler',
+);
 ```
 
 ### Errors Thrown by Event Handlers
@@ -209,14 +199,14 @@ throws?](faq.md) for ways to make such failures visible in a test.
 
 ## Summary Table
 
-| Source | Error Type | Assert With |
-|--------|-----------|-------------|
-| Guard rejection | `{ status: 'error', message: '...' }` | `.rejects.toMatchObject()` |
-| ValidationPipe | `{ status: 'error', message: [...] }` | `.rejects.toMatchObject()` |
-| RpcException | `{ status: 'error', message: '...' }` | `.rejects.toMatchObject()` |
-| Custom filter | Any shape you define | `.rejects.toEqual()` |
-| Generic Error | Error object | `.rejects.toBeDefined()` |
-| Unregistered pattern (request) | `Error` instance | `.rejects.toThrow()` |
-| Event pattern passed to request | `Error` instance | `.rejects.toThrow()` |
-| Unregistered pattern (emit) | No error | `.resolves.toBeUndefined()` |
-| Throwing handler (emit) | No error | `.resolves.toBeUndefined()` |
+| Source                          | Error Type                            | Assert With                 |
+| ------------------------------- | ------------------------------------- | --------------------------- |
+| Guard rejection                 | `{ status: 'error', message: '...' }` | `.rejects.toMatchObject()`  |
+| ValidationPipe                  | `{ status: 'error', message: [...] }` | `.rejects.toMatchObject()`  |
+| RpcException                    | `{ status: 'error', message: '...' }` | `.rejects.toMatchObject()`  |
+| Custom filter                   | Any shape you define                  | `.rejects.toEqual()`        |
+| Generic Error                   | Error object                          | `.rejects.toBeDefined()`    |
+| Unregistered pattern (request)  | `Error` instance                      | `.rejects.toThrow()`        |
+| Event pattern passed to request | `Error` instance                      | `.rejects.toThrow()`        |
+| Unregistered pattern (emit)     | No error                              | `.resolves.toBeUndefined()` |
+| Throwing handler (emit)         | No error                              | `.resolves.toBeUndefined()` |

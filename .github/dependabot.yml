@@ -1,28 +1,100 @@
 version: 2
+
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
-    reviewers:
-      - camcima
+    # Wait 7 days after a release before opening an update PR, matching the
+    # pnpm minimumReleaseAge, so freshly published (possibly compromised)
+    # versions have time to be caught before we pull them in.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'chore(deps)'
+    # Every ignore entry needs a comment with the reason AND the exit condition.
     ignore:
-      # NestJS 12 needs a coordinated migration (all @nestjs/* packages plus
-      # the peerDependencies range), not piecemeal Dependabot bumps.
-      - dependency-name: "@nestjs/*"
-        update-types: ["version-update:semver-major"]
-      # Held by maintainer (2026-10): remove this entry to resume updates
-      - dependency-name: "@nestjs/*"
-      # Minor/patch updates only: stay on the current @types/node major so a
-      # Dependabot bump never jumps majors unreviewed.
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
+      # NestJS 12 needs a coordinated migration (all @nestjs/* packages plus the
+      # peerDependencies range), not piecemeal Dependabot bumps. Exit condition: remove
+      # this entry once the library supports Nest 12 and the migration PR has landed.
+      - dependency-name: '@nestjs/*'
+        update-types:
+          - version-update:semver-major
+      # Held by the maintainer since 2026-10: the Nest packages move deliberately.
+      # Exit condition: remove this entry (and the owner's hold) to resume @nestjs/*
+      # updates.
+      - dependency-name: '@nestjs/*'
+      # Majors only: @types/node majors track Node.js majors, so moving to a new one is
+      # a deliberate decision rather than a weekly bump. Minor and patch updates within
+      # the current major still flow through. Lift this entry when the repo's minimum
+      # supported Node major moves.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+      # `typescript` here is an alias of @typescript/typescript6 (the TS 6 API that
+      # typescript-eslint loads), and typescript-eslint peers on typescript <6.1. Keep it
+      # below 6.1. Exit condition: lift once typescript-eslint supports TypeScript 7; then
+      # drop the alias and `@typescript/native` and use `typescript@^7` directly.
+      - dependency-name: 'typescript'
+        versions:
+          - '>=6.1.0'
+      - dependency-name: '@typescript/typescript6'
+        versions:
+          - '>=6.1.0'
+    # Dependabot places a dependency in the FIRST group whose patterns match,
+    # so order matters: catch-alls stay last. Anything matching no group still
+    # gets its own PR, which is what keeps majors reviewable.
+    groups:
+      # The Nest packages resolve against each other's minor line: core 11.2.x
+      # imports modules that only exist in common 11.2.x. Bumping one without
+      # the others fails the build outright (#134 died on "Cannot find module
+      # '@nestjs/common/decorators/http/sse-signal.decorator'"), so they have
+      # to move as a unit. No update-types filter, deliberately: a future
+      # major has to move all of them together too.
+      nestjs:
+        patterns:
+          - '@nestjs/*'
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      production-dependencies:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      # Majors are intentionally left ungrouped so each lands in its own PR
+      # with its own changelog to read.
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    reviewers:
-      - camcima
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'ci(deps)'
+    groups:
+      # init and analyze must always run the same version of the action; a
+      # mismatch fails the job ("Loaded a configuration file for version X,
+      # but running version Y"). Dependabot treats each subpath as its own
+      # dependency, so without this group it opens one PR per step and neither
+      # can pass CI on its own. All update types: the constraint is that the
+      # SHAs match, regardless of how far the version moved.
+      codeql:
+        patterns:
+          - 'github/codeql-action*'
+      # Remaining actions are SHA-pinned and exercised by CI on every PR, so
+      # minor and patch bumps batch safely. Majors fall through to their own
+      # PR: an action major can change inputs or runtime.
+      actions:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  # Add a `docker` entry here if the repo has a Dockerfile.
