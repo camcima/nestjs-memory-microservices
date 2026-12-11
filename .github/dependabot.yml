@@ -32,6 +32,16 @@ updates:
       - dependency-name: '@types/node'
         update-types:
           - version-update:semver-major
+      # `typescript` here is an alias of @typescript/typescript6 (the TS 6 API that
+      # typescript-eslint loads), and typescript-eslint peers on typescript <6.1. Keep it
+      # below 6.1. Exit condition: lift once typescript-eslint supports TypeScript 7; then
+      # drop the alias and `@typescript/native` and use `typescript@^7` directly.
+      - dependency-name: 'typescript'
+        versions:
+          - '>=6.1.0'
+      - dependency-name: '@typescript/typescript6'
+        versions:
+          - '>=6.1.0'
     # Dependabot places a dependency in the FIRST group whose patterns match,
     # so order matters: catch-alls stay last. Anything matching no group still
     # gets its own PR, which is what keeps majors reviewable.
