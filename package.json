@@ -19,18 +19,21 @@
   "scripts": {
     "prebuild": "rm -rf dist",
     "build": "tsc -p tsconfig.build.json",
+    "lint": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json && eslint 'src/**/*.ts' 'test/**/*.ts'",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "lint": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "test:coverage": "vitest run --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml",
+    "test:package": "bash scripts/smoke-test-package.sh",
+    "verify:pack": "node scripts/verify-pack.mjs --attw-profile node16",
     "release": "release-it",
+    "release:tag": "node scripts/release-guard.mjs tag",
     "prepare": "lefthook install",
     "prepublishOnly": "pnpm run build",
-    "security:audit": "pnpm audit --prod",
-    "test:package": "bash scripts/smoke-test-package.sh",
-    "security:secrets": "gitleaks detect --redact --no-banner"
+    "security:secrets": "gitleaks detect --redact --no-banner",
+    "security:audit": "pnpm audit --prod"
   },
   "keywords": [
     "nestjs",
@@ -61,6 +64,9 @@
     "rxjs": "^7.0.0"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@nestjs/common": "^11.2.6",
     "@nestjs/core": "^11.2.6",
     "@nestjs/microservices": "^11.2.6",
@@ -72,29 +78,27 @@
     "@vitest/coverage-v8": "^4.1.12",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
     "lefthook": "^2.2.4",
     "prettier": "^3.10.2",
+    "publint": "^0.3.25",
     "reflect-metadata": "^0.2.2",
     "release-it": "^21.1.3",
     "rxjs": "^7.8.2",
-    "typescript": "^7.0.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.74.0",
     "unplugin-swc": "^2.0.0",
     "vitest": "^4.1.12"
-  },
-  "pnpm": {
-    "overrides": {
-      "basic-ftp": ">=6.2.4",
-      "defu": ">=6.1.5",
-      "esbuild": ">=0.28.1",
-      "lodash": ">=4.18.0",
-      "multer": ">=2.5.0",
-      "postcss": ">=8.5.23",
-      "undici": ">=8.12.2",
-      "vite": ">=7.3.7 <8"
-    }
   },
   "engines": {
     "node": ">=22.12.0"
   },
-  "packageManager": "pnpm@10.17.0"
+  "packageManager": "pnpm@11.29.0",
+  "publishConfig": {
+    "access": "public"
+  }
 }
