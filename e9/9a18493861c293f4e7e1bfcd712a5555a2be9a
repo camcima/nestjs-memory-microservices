@@ -1,0 +1,43 @@
+README.md
+  s_803e64adcbb5f5::t_f54464f98d2d95 24-28,144-149,155-159
+docs/api-reference.md
+  s_3ba5b4e6c24bc7::t_a444843ffe3593 20-22,46-50,55,87-91,96,114-117,121-123,278,282-288,359-363
+docs/error-handling.md
+  s_3ba5b4e6c24bc7::t_40c33151551def 115,121,128,136,146,165-167,188-190,202-212
+docs/faq.md
+  s_3ba5b4e6c24bc7::t_5aa780230d1803 46-49,234-237,247,259,271,290
+docs/pipeline-testing.md
+  s_3ba5b4e6c24bc7::t_363257c89b85e6 48,105-107,153,167,235,271,292
+docs/recipes.md
+  s_3ba5b4e6c24bc7::t_3e573486b77d91 45-46,48,114-117,161-167,186-187,201
+docs/usage-guide.md
+  s_3ba5b4e6c24bc7::t_5a0c825dedab53 139,171,226-227,233,267-268
+eslint.config.mjs
+  s_3ba5b4e6c24bc7::t_a2782400a80904 1-38
+src/memory-server.ts
+  s_3ba5b4e6c24bc7::t_62e2354a75fb82 50-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e99a18493861c293f4e7e1bfcd712a5555a2be9a",
+  "prompts": {},
+  "sessions": {
+    "s_3ba5b4e6c24bc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "026b10e8-86f9-483c-a437-b1eb201e8c28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    },
+    "s_803e64adcbb5f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6cd90c66-0fbe-452e-a1fc-fb81b86128a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
