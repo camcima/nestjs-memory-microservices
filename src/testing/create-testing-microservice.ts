@@ -48,6 +48,7 @@ export interface TestingMicroserviceOptions {
 }
 
 export async function createTestingMicroservice(
+  // oxlint-disable-next-line typescript/no-explicit-any -- mirrors Nest's Type<any> module parameter (public API)
   moduleOrMetadata: Type<any> | ModuleMetadata,
   options: TestingMicroserviceOptions = {},
 ): Promise<TestingMicroserviceResult> {

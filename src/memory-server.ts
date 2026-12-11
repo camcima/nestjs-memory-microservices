@@ -48,7 +48,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
   }
 
   // `Function` mirrors the abstract `Server#on` signature in @nestjs/microservices.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type
   public on<EventKey extends string, EventCallback extends Function>(
     _event: EventKey,
     _callback: EventCallback,
@@ -72,6 +72,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
    * Like a real transport, this never rejects -- handler errors are routed
    * through the exception filters and then discarded.
    */
+  // oxlint-disable-next-line typescript/no-explicit-any -- mirrors Nest's ClientProxy#emit payload (public API)
   public async emit(pattern: MsPattern, data: any): Promise<void> {
     const route = this.normalizePattern(pattern);
     const handler = this.messageHandlers.get(route);
@@ -94,6 +95,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
    * Request-response: invokes the @MessagePattern handler for the pattern
    * through the full NestJS pipeline and resolves with its result.
    */
+  // oxlint-disable-next-line typescript/no-explicit-any -- mirrors Nest's ClientProxy#send signature (public API)
   public async request<T = any>(pattern: MsPattern, data: any): Promise<T> {
     const route = this.normalizePattern(pattern);
     const handler = this.messageHandlers.get(route);
@@ -121,8 +123,13 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
    * must be awaited rather than merely subscribed to -- otherwise callers
    * resolve before the handler has finished.
    */
-  private async invokeHandler(handler: MessageHandler, route: string, data: any): Promise<any> {
+  private async invokeHandler(
+    handler: MessageHandler,
+    route: string,
+    data: unknown,
+  ): Promise<unknown> {
     const ctx = new MemoryContext([route]);
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- MessageHandler is typed `any` by Nest
     const resultOrStream = await handler(data, ctx);
     return isObservable(resultOrStream) ? lastValueFrom(resultOrStream) : resultOrStream;
   }

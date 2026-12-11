@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // The shared rules live in .oxlint/standard.json, byte-copied from the standard. This file
+  // adds only what is specific to this repo: `ignorePatterns` (oxlint already skips what
+  // .gitignore lists) and `overrides`, each disable with its reason.
+  "extends": ["./.oxlint/standard.json"],
+  "options": {
+    "typeAware": true
+  },
+  "overrides": [
+    {
+      // The tests use `any` for dynamic emit/send payloads, and the previous ESLint config had
+      // this rule off. In src/ each `any` has its own inline disable.
+      "files": ["test/**/*.ts"],
+      "rules": {
+        "typescript/no-explicit-any": "off"
+      }
+    },
+    {
+      // The integration tests assert on the dynamic payloads that emit()/send() return as `any`
+      // (a Nest transport contract); typing each one adds noise without checking anything more.
+      "files": ["test/**/*.ts"],
+      "rules": {
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    }
+  ]
+}
