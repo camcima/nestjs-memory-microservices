@@ -43,10 +43,10 @@ No. Mocks simulate behavior. `MemoryServer` runs the **real NestJS pipeline code
 
 `supertest` lets you test HTTP endpoints through the full Express/Fastify pipeline without running a real server. `MemoryServer` does the same thing for microservice handlers -- tests them through the full RPC pipeline without running a real broker.
 
-| Tool | Protocol | Pipeline | Server required? |
-|------|----------|----------|-----------------|
-| `supertest` | HTTP | Full Express/Fastify | No |
-| `MemoryServer` | RPC | Full NestJS microservice | No |
+| Tool           | Protocol | Pipeline                 | Server required? |
+| -------------- | -------- | ------------------------ | ---------------- |
+| `supertest`    | HTTP     | Full Express/Fastify     | No               |
+| `MemoryServer` | RPC      | Full NestJS microservice | No               |
 
 ## Setup
 
@@ -231,9 +231,10 @@ This is how NestJS microservices work. Errors must be serializable for transport
 
 ```ts
 // Correct
-await expect(
-  server.request('admin.action', { role: 'user' }),
-).rejects.toMatchObject({ status: 'error', message: 'Forbidden resource' });
+await expect(server.request('admin.action', { role: 'user' })).rejects.toMatchObject({
+  status: 'error',
+  message: 'Forbidden resource',
+});
 ```
 
 See [Error Handling](error-handling.md) for details.
@@ -243,6 +244,7 @@ See [Error Handling](error-handling.md) for details.
 ### My handler is not being found
 
 Check that:
+
 1. The controller is included in the test module's `controllers` array
 2. The pattern in `emit()`/`request()` matches the `@EventPattern`/`@MessagePattern` decorator
 3. For object patterns, the keys and values match -- key **order** does not matter
@@ -254,6 +256,7 @@ registered route, which usually makes the mismatch obvious.
 ### My guard/pipe/interceptor isn't running
 
 Check that:
+
 1. The decorator is applied to the handler method (not just the class, unless you want class-level scope)
 2. For global pipeline features, they are applied before `app.init()`
 3. You're using the correct assertion approach for errors (see Error Handling)
@@ -265,6 +268,7 @@ For `@EventPattern` handlers, you need to check side effects explicitly -- `emit
 ### I get "Cannot determine a type" errors with ValidationPipe
 
 Ensure you have:
+
 - `emitDecoratorMetadata: true` in your `tsconfig.json`
 - `experimentalDecorators: true` in your `tsconfig.json`
 - `class-validator` and `class-transformer` installed
@@ -283,7 +287,7 @@ No. Your controllers, decorators, DTOs, guards, pipes, interceptors, and filters
 // Production
 const app = await NestFactory.createMicroservice(AppModule, {
   transport: Transport.RMQ,
-  options: { /* ... */ },
+  options: {/* ... */},
 });
 
 // Test

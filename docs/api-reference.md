@@ -17,8 +17,9 @@ const server = new MemoryServer(options?: MemoryServerOptions);
 The server starts empty and handlers are registered when NestJS initializes the microservice app.
 
 **Options:**
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
+
+| Option        | Type                  | Default     | Description                                                                                                                                                                                                                                                                           |
+| ------------- | --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `transportId` | `Transport \| symbol` | `undefined` | Restricts which handlers register. Leave it unset to register every handler, including ones declared for a specific transport (`@EventPattern('x', Transport.RMQ)`, `@GrpcMethod()`). When set, NestJS registers only handlers that declare no transport or declare exactly this one. |
 
 ### Properties
@@ -42,14 +43,16 @@ async emit(pattern: MsPattern, data: any): Promise<void>
 Fire-and-forget: invokes all `@EventPattern` handlers for the given pattern through the full NestJS pipeline.
 
 **Parameters:**
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `pattern` | `MsPattern` (`string \| number \| object`) | The event pattern to match |
-| `data` | `any` | The payload to pass to the handler |
+
+| Parameter | Type                                       | Description                        |
+| --------- | ------------------------------------------ | ---------------------------------- |
+| `pattern` | `MsPattern` (`string \| number \| object`) | The event pattern to match         |
+| `data`    | `any`                                      | The payload to pass to the handler |
 
 **Returns:** `Promise<void>` that resolves once every matching handler has completed.
 
 **Behavior:**
+
 - Waits for the handler to finish -- including handlers wrapped by interceptors and every handler chained onto the same pattern
   - Exception: if several handlers share a pattern and an interceptor on one of them returns an empty observable (`EMPTY`), NestJS's `forkJoin` stops waiting for the others, so `emit()` can resolve before they finish. Real transports behave the same way.
 - Resolves normally even if no handler is registered (matches NestJS behavior -- logs an error)
@@ -81,14 +84,16 @@ async request<T = any>(pattern: MsPattern, data: any): Promise<T>
 Request-response: invokes the `@MessagePattern` handler for the given pattern and returns the result.
 
 **Parameters:**
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `pattern` | `MsPattern` (`string \| number \| object`) | The message pattern to match |
-| `data` | `any` | The payload to pass to the handler |
+
+| Parameter | Type                                       | Description                        |
+| --------- | ------------------------------------------ | ---------------------------------- |
+| `pattern` | `MsPattern` (`string \| number \| object`) | The message pattern to match       |
+| `data`    | `any`                                      | The payload to pass to the handler |
 
 **Returns:** `Promise<T>` that resolves with the handler's return value.
 
 **Throws:**
+
 - `Error` if no handler is registered for the pattern. The error message includes the normalized route and lists all registered routes for debugging.
 - `Error` if the pattern resolves to an `@EventPattern` handler, which returns no response -- use `emit()` for those.
 - Rejects with a plain object if the handler or pipeline produces an error (see [Error Handling](error-handling.md)).
@@ -106,13 +111,16 @@ const result = await server.request({ cmd: 'createOrder' }, { amount: 99 });
 const pong = await server.request(42, {});
 
 // Typed response
-interface Order { orderId: string; status: string; }
+interface Order {
+  orderId: string;
+  status: string;
+}
 const order = await server.request<Order>('get.order', { id: '42' });
 
 // Handling errors
-await expect(
-  server.request('admin.action', { role: 'user' }),
-).rejects.toMatchObject({ status: 'error' });
+await expect(server.request('admin.action', { role: 'user' })).rejects.toMatchObject({
+  status: 'error',
+});
 ```
 
 ---
@@ -267,16 +275,17 @@ Convenience function that wraps the boilerplate of creating a `MemoryServer`, co
 async function createTestingMicroservice(
   moduleOrMetadata: Type<any> | ModuleMetadata,
   options?: TestingMicroserviceOptions,
-): Promise<TestingMicroserviceResult>
+): Promise<TestingMicroserviceResult>;
 ```
 
 **Parameters:**
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `moduleOrMetadata` | `Type<any> \| ModuleMetadata` | A module class or metadata object with `controllers`, `providers`, `imports` |
-| `options.configure` | `(builder: TestingModuleBuilder) => TestingModuleBuilder \| void` | Receives the testing module builder before `.compile()`. Use it for `overrideProvider()`, `overrideGuard()` and the other overrides. |
-| `options.beforeInit` | `(app: INestMicroservice) => void \| Promise<void>` | Runs after the app is created and before `app.init()`. Register global guards, pipes, interceptors and filters here. |
-| `options.microserviceOptions` | `TestingMicroserviceAppOptions` | Extra options for `createNestMicroservice()`, such as `bufferLogs` or `snapshot`. The transport is always the helper's `MemoryServer`, and `logger` is not accepted (see the note below). |
+
+| Parameter                     | Type                                                              | Description                                                                                                                                                                               |
+| ----------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `moduleOrMetadata`            | `Type<any> \| ModuleMetadata`                                     | A module class or metadata object with `controllers`, `providers`, `imports`                                                                                                              |
+| `options.configure`           | `(builder: TestingModuleBuilder) => TestingModuleBuilder \| void` | Receives the testing module builder before `.compile()`. Use it for `overrideProvider()`, `overrideGuard()` and the other overrides.                                                      |
+| `options.beforeInit`          | `(app: INestMicroservice) => void \| Promise<void>`               | Runs after the app is created and before `app.init()`. Register global guards, pipes, interceptors and filters here.                                                                      |
+| `options.microserviceOptions` | `TestingMicroserviceAppOptions`                                   | Extra options for `createNestMicroservice()`, such as `bufferLogs` or `snapshot`. The transport is always the helper's `MemoryServer`, and `logger` is not accepted (see the note below). |
 
 The helper initializes the app before returning it, and NestJS ignores `app.useGlobal*()` calls made after initialization (it only logs a warning). Register global enhancers in `beforeInit`, or as `APP_GUARD` / `APP_PIPE` / `APP_INTERCEPTOR` / `APP_FILTER` providers.
 
@@ -347,11 +356,11 @@ interface TestingMicroserviceResult {
 }
 ```
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `app` | `INestMicroservice` | The NestJS microservice instance (call `app.close()` when done) |
-| `server` | `MemoryServer` | The `MemoryServer` instance to emit events and send requests |
-| `testingModule` | `TestingModule` | The compiled testing module, e.g. `testingModule.get(OrdersService)` to assert against a provider |
+| Property        | Type                | Description                                                                                       |
+| --------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
+| `app`           | `INestMicroservice` | The NestJS microservice instance (call `app.close()` when done)                                   |
+| `server`        | `MemoryServer`      | The `MemoryServer` instance to emit events and send requests                                      |
+| `testingModule` | `TestingModule`     | The compiled testing module, e.g. `testingModule.get(OrdersService)` to assert against a provider |
 
 ---
 

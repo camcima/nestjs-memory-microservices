@@ -47,6 +47,8 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
     this.statusSubject?.complete();
   }
 
+  // `Function` mirrors the abstract `Server#on` signature in @nestjs/microservices.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
   public on<EventKey extends string, EventCallback extends Function>(
     _event: EventKey,
     _callback: EventCallback,
