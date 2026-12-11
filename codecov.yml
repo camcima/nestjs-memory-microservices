@@ -4,7 +4,7 @@ coverage:
   status:
     project:
       default:
-        target: 90% # replace with the repo's current level, rounded down
+        target: 100%
     patch: false
 
 # Only for repos that upload more than one report (for example unit and
