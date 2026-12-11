@@ -6,5 +6,25 @@
   "extends": ["./.oxlint/standard.json"],
   "options": {
     "typeAware": true
-  }
+  },
+  "overrides": [
+    {
+      // The library mirrors Nest's own `any`-typed transport signatures (emit/send payloads,
+      // handler results, Type<any>), and the previous ESLint config had this rule off.
+      "files": ["src/**/*.ts", "test/**/*.ts"],
+      "rules": {
+        "typescript/no-explicit-any": "off"
+      }
+    },
+    {
+      // The integration tests assert on the dynamic payloads that emit()/send() return as `any`
+      // (a Nest transport contract); typing each one adds noise without checking anything more.
+      "files": ["test/**/*.ts"],
+      "rules": {
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    }
+  ]
 }

@@ -48,7 +48,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
   }
 
   // `Function` mirrors the abstract `Server#on` signature in @nestjs/microservices.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type
   public on<EventKey extends string, EventCallback extends Function>(
     _event: EventKey,
     _callback: EventCallback,
@@ -123,6 +123,7 @@ export class MemoryServer extends Server implements CustomTransportStrategy {
    */
   private async invokeHandler(handler: MessageHandler, route: string, data: any): Promise<any> {
     const ctx = new MemoryContext([route]);
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- MessageHandler is typed `any` by Nest
     const resultOrStream = await handler(data, ctx);
     return isObservable(resultOrStream) ? lastValueFrom(resultOrStream) : resultOrStream;
   }
