@@ -9,9 +9,9 @@
   },
   "overrides": [
     {
-      // The library mirrors Nest's own `any`-typed transport signatures (emit/send payloads,
-      // handler results, Type<any>), and the previous ESLint config had this rule off.
-      "files": ["src/**/*.ts", "test/**/*.ts"],
+      // The tests use `any` for dynamic emit/send payloads, and the previous ESLint config had
+      // this rule off. In src/ each `any` has its own inline disable.
+      "files": ["test/**/*.ts"],
       "rules": {
         "typescript/no-explicit-any": "off"
       }
