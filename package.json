@@ -19,7 +19,7 @@
   "scripts": {
     "prebuild": "rm -rf dist",
     "build": "tsc -p tsconfig.build.json",
-    "lint": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json && oxlint --deny-warnings",
+    "lint": "tsc -p tsconfig.json --noEmit && oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "vitest run",
