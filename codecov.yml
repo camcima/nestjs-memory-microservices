@@ -1,0 +1,21 @@
+# The project target is a floor just under where coverage actually sits (ratchet
+# it up, never down), not an aspiration. Match it to the vitest thresholds.
+coverage:
+  status:
+    project:
+      default:
+        target: 90% # replace with the repo's current level, rounded down
+    patch: false
+
+# Only for repos that upload more than one report (for example unit and
+# integration): hold the status until every upload has landed, or it is graded
+# on one half alone and reads as a drop. Uncomment, and add `flags:` to each
+# upload step in ci.yml.
+# codecov:
+#   notify:
+#     after_n_builds: 2
+# flags:
+#   unit:
+#     carryforward: false
+#   integration:
+#     carryforward: false

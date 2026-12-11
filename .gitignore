@@ -10,3 +10,4 @@ Thumbs.db
 .vscode/
 .idea/
 *.tsbuildinfo
+test-report.junit.xml
