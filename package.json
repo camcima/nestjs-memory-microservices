@@ -1,6 +1,6 @@
 {
   "name": "@camcima/nestjs-memory-microservices",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "In-memory NestJS microservice transport for testing — full pipeline, zero broker",
   "keywords": [
     "custom-transport",
