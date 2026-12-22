@@ -8,6 +8,9 @@ export default defineConfig({
     environment: 'node',
     setupFiles: ['./test/setup.ts'],
     include: ['**/*.{spec,e2e-spec}.ts'],
+    // The first test in a file that creates a Nest app also loads NestJS 12's lazily imported
+    // ES modules, which can exceed the 5 s default on a busy machine.
+    testTimeout: 20_000,
     root: '.',
     coverage: {
       provider: 'v8',

@@ -54,7 +54,7 @@ Fire-and-forget: invokes all `@EventPattern` handlers for the given pattern thro
 **Behavior:**
 
 - Waits for the handler to finish -- including handlers wrapped by interceptors and every handler chained onto the same pattern
-  - Exception: if several handlers share a pattern and an interceptor on one of them returns an empty observable (`EMPTY`), NestJS's `forkJoin` stops waiting for the others, so `emit()` can resolve before they finish. Real transports behave the same way.
+  - Exception on NestJS 10 and 11: if several handlers share a pattern and one of them fails, or its interceptor returns an empty observable (`EMPTY`), NestJS's `forkJoin` stops waiting for the others, so `emit()` can resolve before they finish. NestJS 12 waits for all of them. See the [FAQ](faq.md#does-emit-wait-for-the-handler-to-complete).
 - Resolves normally even if no handler is registered (matches NestJS behavior -- logs an error)
 - Resolves normally even if the handler throws (events are fire-and-forget); the error still passes through your exception filters
 - Object pattern keys are sorted during normalization, so key order does not affect matching
@@ -96,6 +96,7 @@ Request-response: invokes the `@MessagePattern` handler for the given pattern an
 
 - `Error` if no handler is registered for the pattern. The error message includes the normalized route and lists all registered routes for debugging.
 - `Error` if the pattern resolves to an `@EventPattern` handler, which returns no response -- use `emit()` for those.
+- `EmptyError` (from RxJS) if the handler or an interceptor returns an Observable that completes without a value.
 - Rejects with a plain object if the handler or pipeline produces an error (see [Error Handling](error-handling.md)).
 
 **Examples:**
@@ -147,8 +148,8 @@ Called by NestJS during microservice shutdown. Clears all registered message han
 
 You do not call this method directly -- it is invoked via `app.close()`.
 
-Because the handler map is cleared, a `MemoryServer` instance cannot be reused across
-app lifecycles. If a test closes the app, create a new `MemoryServer` for the next one.
+Reusing a `MemoryServer` instance across app lifecycles is not supported: its `status` has
+completed. If a test closes the app, create a new `MemoryServer` for the next one.
 
 ---
 
@@ -171,7 +172,7 @@ No-op implementation. Real transports use this for connection events (`'connect'
 get status(): Observable<string>
 ```
 
-Inherited from `Server` (NestJS 11+) and exposed as `app.status`. Emits `'connected'` as soon as the server is created, since there is no connection to establish, and completes when the server is closed. Code that waits for `firstValueFrom(app.status)` resolves immediately.
+Inherited from `Server` (NestJS 11+) and exposed as `app.status`. Emits `'connected'` as soon as the server is created, since there is no connection to establish, then emits `'disconnected'` and completes when the server is closed. Code that waits for `firstValueFrom(app.status)` resolves immediately.
 
 ---
 
@@ -273,7 +274,7 @@ Convenience function that wraps the boilerplate of creating a `MemoryServer`, co
 
 ```ts
 async function createTestingMicroservice(
-  moduleOrMetadata: Type<any> | ModuleMetadata,
+  moduleOrMetadata: Type<any> | DynamicModule | ModuleMetadata,
   options?: TestingMicroserviceOptions,
 ): Promise<TestingMicroserviceResult>;
 ```
@@ -307,7 +308,7 @@ afterEach(() => {
 
 If compiling or initializing the module throws, the helper rejects with that error. When initialization fails it first closes the transport, but NestJS cannot run `onModuleDestroy` hooks for an app that never finished initializing, so resources opened by providers that did initialize are not released.
 
-**Returns:** `Promise<{ app: INestMicroservice, server: MemoryServer }>`
+**Returns:** `Promise<{ app: INestMicroservice, server: MemoryServer, testingModule: TestingModule }>`
 
 **Examples:**
 

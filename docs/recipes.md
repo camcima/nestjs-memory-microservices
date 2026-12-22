@@ -30,11 +30,12 @@ class OrdersController {
 
 ```ts
 describe('OrdersController', () => {
+  let app: INestMicroservice;
   let server: MemoryServer;
   let ordersService: OrdersService;
 
   beforeAll(async () => {
-    const { app, server: s } = await createTestingMicroservice({
+    ({ app, server } = await createTestingMicroservice({
       controllers: [OrdersController],
       providers: [
         {
@@ -49,9 +50,12 @@ describe('OrdersController', () => {
           },
         },
       ],
-    });
-    server = s;
+    }));
     ordersService = app.get(OrdersService);
+  });
+
+  afterAll(async () => {
+    await app.close();
   });
 
   it('should process new order events', async () => {
