@@ -54,10 +54,10 @@ No. Mocks simulate behavior. `MemoryServer` runs the **real NestJS pipeline code
 
 ```json
 {
-  "@nestjs/common": "^10.0.0 || ^11.0.0",
-  "@nestjs/core": "^10.0.0 || ^11.0.0",
-  "@nestjs/microservices": "^10.0.0 || ^11.0.0",
-  "@nestjs/testing": "^10.0.0 || ^11.0.0",
+  "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0",
+  "@nestjs/core": "^10.0.0 || ^11.0.0 || ^12.0.0",
+  "@nestjs/microservices": "^10.0.0 || ^11.0.0 || ^12.0.0",
+  "@nestjs/testing": "^10.0.0 || ^11.0.0 || ^12.0.0",
   "reflect-metadata": "^0.1.13 || ^0.2.0",
   "rxjs": "^7.0.0"
 }
@@ -70,12 +70,25 @@ declaring it.
 
 ### Does this work with NestJS 10?
 
-Yes. CI runs the full test suite and the type-check against NestJS 10 on every push, so
-the claim is verified rather than assumed. The devDependencies track NestJS 11.
+Yes. CI runs the full test suite and the type-check against NestJS 10.0.0 and the latest
+NestJS 10 on every push, so the claim is verified rather than assumed. The devDependencies
+track NestJS 11.
 
 ### Does this work with NestJS 11?
 
 Yes. NestJS 11 added abstract methods `on()` and `unwrap()` to the `Server` base class. `MemoryServer` implements both.
+
+### Does this work with NestJS 12?
+
+Yes, and CI verifies it. NestJS 12 types `@EventPattern` more strictly: a handler that takes no
+payload, or that types a parameter after the payload (such as `@Ctx() ctx: MemoryContext`),
+can fail to compile with `TS1241`. This comes from NestJS, not from this library. Passing the
+pattern type explicitly selects the untyped overload:
+
+```ts
+@EventPattern<string>('order.created')
+handle(@Payload() data: any, @Ctx() ctx: MemoryContext) {}
+```
 
 ### Do I need `class-validator` and `class-transformer`?
 
@@ -171,13 +184,20 @@ that resolves only once they have all finished. This is different from real brok
 where `emit` is truly fire-and-forget, and it is what lets you assert side effects
 immediately after awaiting.
 
-**Exception:** when several handlers share a pattern and an interceptor on one of
-them returns an empty observable (for example `return EMPTY`, or a `filter()` that
-drops the value), `emit()` can resolve before the other handlers finish. NestJS
-combines same-pattern handlers with `forkJoin`, which stops waiting as soon as one
-of them completes without a value. Real transports behave the same way, so this is
-not specific to the in-memory transport. Avoid the combination, or make the
-interceptor emit a value (e.g. `of(undefined)`) instead of `EMPTY`.
+**Exception (NestJS 10 and 11):** when several handlers share a pattern, `emit()` can
+resolve before the others finish if one of them:
+
+- fails, or
+- has an interceptor that returns an empty observable (for example `return EMPTY`, or a
+  `filter()` that drops the value)
+
+NestJS combines same-pattern handlers with `forkJoin`, which stops waiting in both cases.
+Real transports use the same `forkJoin`, so this is not specific to the in-memory
+transport. NestJS 12 lets every handler finish first.
+
+On NestJS 10 and 11, poll for the side effect (`vi.waitFor()` in Vitest) instead of
+asserting right after `emit()`. For the empty case you can also make the interceptor emit
+a value, such as `of(undefined)`.
 
 ### Does `emit()` throw if the handler throws?
 
@@ -188,15 +208,15 @@ exception filters first.
 This means a failing event handler is **invisible to the caller**. If a test asserts a
 side effect that never happened, check whether the handler threw. Ways to see it:
 
-- NestJS logs unhandled (non-`RpcException`) errors through `BaseRpcExceptionFilter`,
-  so they appear in the test output
+- NestJS logs unhandled errors through `BaseRpcExceptionFilter`, so they appear in the test
+  output. NestJS 10 and 11 do not log an `RpcException`; NestJS 12 does
 - attach an exception filter that records what it catches, and assert against it
 - for handlers that can fail meaningfully, use `@MessagePattern` + `request()` instead,
   which surfaces the error to the caller
 
 ### What happens if I emit to an unregistered pattern?
 
-Nothing. `emit()` resolves normally. NestJS logs a warning internally.
+Nothing. `emit()` resolves normally. `MemoryServer` logs an error, as real transports do.
 
 ### What happens if I request an unregistered pattern?
 

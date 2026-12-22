@@ -51,9 +51,11 @@ describe('MemoryServer', () => {
       await expect(firstValueFrom(statusOf(server).pipe(timeout(100)))).resolves.toBe('connected');
     });
 
-    it('should complete when the server is closed', async () => {
+    it("should report 'disconnected' and complete when the server is closed", async () => {
       server.close();
-      await expect(lastValueFrom(statusOf(server).pipe(timeout(100)))).resolves.toBe('connected');
+      await expect(lastValueFrom(statusOf(server).pipe(timeout(100)))).resolves.toBe(
+        'disconnected',
+      );
     });
   });
 

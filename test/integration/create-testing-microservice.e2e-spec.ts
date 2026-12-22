@@ -1,4 +1,11 @@
-import { CanActivate, Controller, Injectable, Module, OnModuleInit } from '@nestjs/common';
+import {
+  CanActivate,
+  Controller,
+  DynamicModule,
+  Injectable,
+  Module,
+  OnModuleInit,
+} from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
 import { firstValueFrom, Observable, timeout } from 'rxjs';
 import { MemoryServer } from '../../src/memory-server';
@@ -56,6 +63,17 @@ class FailingInitService implements OnModuleInit {
 })
 class HelperTestModule {}
 
+@Module({})
+class HelperDynamicModule {
+  static register(greeting: string): DynamicModule {
+    return {
+      module: HelperDynamicModule,
+      controllers: [ModuleTestController],
+      providers: [{ provide: GreetingService, useValue: { greet: () => greeting } }],
+    };
+  }
+}
+
 describe('createTestingMicroservice', () => {
   beforeEach(() => {
     received = [];
@@ -80,6 +98,16 @@ describe('createTestingMicroservice', () => {
     const result = await server.request('helper.greet', { name: 'world' });
 
     expect(result).toEqual({ message: 'hello world' });
+
+    await app.close();
+  });
+
+  it('should create a working microservice from a dynamic module', async () => {
+    const { app, server } = await createTestingMicroservice(HelperDynamicModule.register('hola'));
+
+    await expect(server.request('helper.greet', { name: 'world' })).resolves.toEqual({
+      message: 'hola',
+    });
 
     await app.close();
   });
