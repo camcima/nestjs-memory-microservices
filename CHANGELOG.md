@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/camcima/nestjs-memory-microservices/compare/v0.4.0...v0.5.0) (2026-12-22)
+
+### Features
+
+* support NestJS 12; handlers that its stricter `@EventPattern` types reject can use `@EventPattern<string>(...)` ([#175](https://github.com/camcima/nestjs-memory-microservices/issues/175)) ([85cfe52](https://github.com/camcima/nestjs-memory-microservices/commit/85cfe5207eae40ec099ad4752b88df7785ef427f))
+* accept dynamic modules in `createTestingMicroservice()` ([#175](https://github.com/camcima/nestjs-memory-microservices/issues/175)) ([85cfe52](https://github.com/camcima/nestjs-memory-microservices/commit/85cfe5207eae40ec099ad4752b88df7785ef427f))
+
+### Bug Fixes
+
+* emit `'disconnected'` on `app.status` when the server closes; tests that assert the exact list of statuses need updating ([#175](https://github.com/camcima/nestjs-memory-microservices/issues/175)) ([85cfe52](https://github.com/camcima/nestjs-memory-microservices/commit/85cfe5207eae40ec099ad4752b88df7785ef427f))
+* include `src` in the package so the published source maps resolve ([#175](https://github.com/camcima/nestjs-memory-microservices/issues/175)) ([85cfe52](https://github.com/camcima/nestjs-memory-microservices/commit/85cfe5207eae40ec099ad4752b88df7785ef427f))
+
+### Documentation
+
+* correct the `RpcException` error shape, and document that on NestJS 10 and 11 `emit()` can resolve early when a handler sharing the pattern fails or completes without a value ([#175](https://github.com/camcima/nestjs-memory-microservices/issues/175)) ([85cfe52](https://github.com/camcima/nestjs-memory-microservices/commit/85cfe5207eae40ec099ad4752b88df7785ef427f))
+
 ## [0.4.0](https://github.com/camcima/nestjs-memory-microservices/compare/v0.3.0...v0.4.0) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES
