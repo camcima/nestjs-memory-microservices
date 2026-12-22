@@ -62,10 +62,13 @@ Produces:
 
 ```ts
 {
-  status: 'error',
-  message: { message: 'Not found', code: 'ORDER_NOT_FOUND' }
+  message: 'Not found',
+  code: 'ORDER_NOT_FOUND'
 }
 ```
+
+The object is passed through as-is: NestJS adds the `{ status, message }` wrapper only
+when the error is not an object.
 
 ### Custom Exception Filter
 
@@ -102,7 +105,14 @@ When a handler throws a standard `Error`:
 throw new Error('Unexpected failure');
 ```
 
-NestJS's default exception filter catches it and returns an error object. The exact shape depends on the NestJS version but it will always be a rejected promise with a defined value.
+NestJS's default exception filter logs it and hides the details from the caller:
+
+```ts
+{
+  status: 'error',
+  message: 'Internal server error'
+}
+```
 
 ## Testing Errors
 
@@ -145,6 +155,11 @@ Use `.rejects.toBeDefined()` for a loose check:
 ```ts
 await expect(server.request('will.crash', {})).rejects.toBeDefined();
 ```
+
+### Empty Streams
+
+If the handler or an interceptor returns an Observable that completes without a value,
+`request()` rejects with an RxJS `EmptyError`, which is an `Error` instance.
 
 ## Unregistered Pattern Errors
 
@@ -199,14 +214,16 @@ throws?](faq.md) for ways to make such failures visible in a test.
 
 ## Summary Table
 
-| Source                          | Error Type                            | Assert With                 |
-| ------------------------------- | ------------------------------------- | --------------------------- |
-| Guard rejection                 | `{ status: 'error', message: '...' }` | `.rejects.toMatchObject()`  |
-| ValidationPipe                  | `{ status: 'error', message: [...] }` | `.rejects.toMatchObject()`  |
-| RpcException                    | `{ status: 'error', message: '...' }` | `.rejects.toMatchObject()`  |
-| Custom filter                   | Any shape you define                  | `.rejects.toEqual()`        |
-| Generic Error                   | Error object                          | `.rejects.toBeDefined()`    |
-| Unregistered pattern (request)  | `Error` instance                      | `.rejects.toThrow()`        |
-| Event pattern passed to request | `Error` instance                      | `.rejects.toThrow()`        |
-| Unregistered pattern (emit)     | No error                              | `.resolves.toBeUndefined()` |
-| Throwing handler (emit)         | No error                              | `.resolves.toBeUndefined()` |
+| Source                          | Error Type                                              | Assert With                 |
+| ------------------------------- | ------------------------------------------------------- | --------------------------- |
+| Guard rejection                 | `{ status: 'error', message: '...' }`                   | `.rejects.toMatchObject()`  |
+| ValidationPipe                  | `{ status: 'error', message: [...] }`                   | `.rejects.toMatchObject()`  |
+| RpcException (string)           | `{ status: 'error', message: '...' }`                   | `.rejects.toMatchObject()`  |
+| RpcException (object)           | The object you passed                                   | `.rejects.toEqual()`        |
+| Custom filter                   | Any shape you define                                    | `.rejects.toEqual()`        |
+| Generic Error                   | `{ status: 'error', message: 'Internal server error' }` | `.rejects.toMatchObject()`  |
+| Empty stream                    | RxJS `EmptyError`                                       | `.rejects.toThrow()`        |
+| Unregistered pattern (request)  | `Error` instance                                        | `.rejects.toThrow()`        |
+| Event pattern passed to request | `Error` instance                                        | `.rejects.toThrow()`        |
+| Unregistered pattern (emit)     | No error                                                | `.resolves.toBeUndefined()` |
+| Throwing handler (emit)         | No error                                                | `.resolves.toBeUndefined()` |

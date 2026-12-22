@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [22, 24]
+        node-version: [22, 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -195,9 +195,9 @@ jobs:
 
   # Repo-specific jobs. Every job added here is also listed in `ci-ok.needs` below.
 
-  # The devDependencies pin the newest supported NestJS, so the `test` job only
-  # ever exercises that one. peerDependencies also advertise older majors; this
-  # job proves that claim instead of assuming it.
+  # The devDependencies pin NestJS 11, so the `test` job only ever exercises that
+  # one. peerDependencies also advertise other majors; this job proves that claim
+  # instead of assuming it. 10.0.0 is the lowest version the range accepts.
   nestjs-compat:
     name: NestJS ${{ matrix.nestjs-version }} compatibility
     runs-on: ubuntu-latest
@@ -205,7 +205,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nestjs-version: [10]
+        nestjs-version: ['10.0.0', '10', '12']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

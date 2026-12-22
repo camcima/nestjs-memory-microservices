@@ -33,34 +33,38 @@ class ShortCircuitInterceptor implements NestInterceptor {
   }
 }
 
+// NestJS 12 settles same-pattern handlers independently. NestJS 10 and 11 combine them with a
+// plain `forkJoin`, which stops waiting when one of them errors or completes empty.
+const settlesHandlersIndependently = 'propagatesEventHandlerErrors' in new MemoryServer();
+
 @Controller()
 class OrderEventsController {
-  @EventPattern('order.created')
+  @EventPattern<string>('order.created')
   handleOrderCreated(@Payload() data: any, @Ctx() ctx: MemoryContext) {
     receivedPayloads.push(data);
     receivedContexts.push(ctx);
   }
 
-  @EventPattern('order.shipped')
+  @EventPattern<string>('order.shipped')
   async handleOrderShipped() {
     await delay(20);
     completions.push('plain');
   }
 
   @UseInterceptors(PassThroughInterceptor)
-  @EventPattern('order.delivered')
+  @EventPattern<string>('order.delivered')
   async handleOrderDelivered() {
     await delay(20);
     completions.push('intercepted');
   }
 
-  @EventPattern('order.archived')
+  @EventPattern<string>('order.archived')
   async handleArchivedFirst() {
     await delay(20);
     completions.push('first');
   }
 
-  @EventPattern('order.archived')
+  @EventPattern<string>('order.archived')
   async handleArchivedSecond() {
     await delay(20);
     completions.push('second');
@@ -73,12 +77,35 @@ class OrderEventsController {
   }
 
   @UseInterceptors(ShortCircuitInterceptor)
-  @EventPattern('order.suppressed')
+  @EventPattern<string>('order.suppressed')
   handleSuppressed() {
     completions.push('suppressed');
   }
 
-  @EventPattern('order.failed')
+  @EventPattern<string>('order.sibling-failed')
+  handleSiblingFailing() {
+    throw new Error('sibling blew up');
+  }
+
+  @EventPattern<string>('order.sibling-failed')
+  async handleSiblingOfFailing() {
+    await delay(20);
+    completions.push('sibling of failing');
+  }
+
+  @UseInterceptors(ShortCircuitInterceptor)
+  @EventPattern<string>('order.sibling-empty')
+  handleSiblingEmpty() {
+    completions.push('suppressed');
+  }
+
+  @EventPattern<string>('order.sibling-empty')
+  async handleSiblingOfEmpty() {
+    await delay(20);
+    completions.push('sibling of empty');
+  }
+
+  @EventPattern<string>('order.failed')
   async handleOrderFailed() {
     await delay(20);
     completions.push('failed');
@@ -173,6 +200,37 @@ describe('EventPattern integration', () => {
     await expect(server.emit('order.suppressed', {})).resolves.toBeUndefined();
 
     expect(completions).toEqual([]);
+  });
+
+  describe.each([
+    ['throws', 'order.sibling-failed', 'sibling of failing'],
+    ['returns EMPTY', 'order.sibling-empty', 'sibling of empty'],
+  ])('when a handler sharing the pattern %s', (_case, pattern, completion) => {
+    it('should resolve and still run the other handler', async () => {
+      await expect(server.emit(pattern, {})).resolves.toBeUndefined();
+
+      await vi.waitFor(() => expect(completions).toEqual([completion]));
+    });
+
+    it.runIf(settlesHandlersIndependently)(
+      'should await the other handler before resolving (NestJS 12)',
+      async () => {
+        await server.emit(pattern, {});
+
+        expect(completions).toEqual([completion]);
+      },
+    );
+
+    it.skipIf(settlesHandlersIndependently)(
+      'should resolve before the other handler finishes (NestJS 10 and 11)',
+      async () => {
+        await server.emit(pattern, {});
+
+        expect(completions).toEqual([]);
+        // Let the handler finish so it cannot leak into the next test.
+        await vi.waitFor(() => expect(completions).toEqual([completion]));
+      },
+    );
   });
 
   it('should expose the normalized object pattern on the context', async () => {
