@@ -1,4 +1,4 @@
-import { INestMicroservice, ModuleMetadata, Type } from '@nestjs/common';
+import { DynamicModule, INestMicroservice, ModuleMetadata, Type } from '@nestjs/common';
 import { Test, TestingModule, TestingModuleBuilder } from '@nestjs/testing';
 import { MemoryServer } from '../memory-server';
 
@@ -49,12 +49,14 @@ export interface TestingMicroserviceOptions {
 
 export async function createTestingMicroservice(
   // oxlint-disable-next-line typescript/no-explicit-any -- mirrors Nest's Type<any> module parameter (public API)
-  moduleOrMetadata: Type<any> | ModuleMetadata,
+  moduleOrMetadata: Type<any> | DynamicModule | ModuleMetadata,
   options: TestingMicroserviceOptions = {},
 ): Promise<TestingMicroserviceResult> {
   const server = new MemoryServer();
   const metadata: ModuleMetadata =
-    typeof moduleOrMetadata === 'function' ? { imports: [moduleOrMetadata] } : moduleOrMetadata;
+    typeof moduleOrMetadata === 'function' || 'module' in moduleOrMetadata
+      ? { imports: [moduleOrMetadata] }
+      : moduleOrMetadata;
   const builder = Test.createTestingModule(metadata);
   const testingModule = await (options.configure?.(builder) ?? builder).compile();
   const app = testingModule.createNestMicroservice({

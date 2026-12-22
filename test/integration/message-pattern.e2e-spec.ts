@@ -37,7 +37,7 @@ class OrdersController {
     return { pattern: ctx.getPattern() };
   }
 
-  @EventPattern('order.notified')
+  @EventPattern<string>('order.notified')
   handleNotified() {
     // Registered as an event handler -- request() must reject for this pattern.
   }

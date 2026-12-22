@@ -11,7 +11,7 @@
 [![npm version](https://img.shields.io/npm/v/@camcima/nestjs-memory-microservices)](https://www.npmjs.com/package/@camcima/nestjs-memory-microservices)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-%E2%89%A55.0-blue.svg)](https://www.typescriptlang.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-22%20%7C%2024-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026-green.svg)](https://nodejs.org/)
 
 </div>
 
@@ -71,11 +71,13 @@ export class OrdersController {
 ```
 
 ```ts
+import { INestMicroservice } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { MemoryServer } from '@camcima/nestjs-memory-microservices';
 import { OrdersController } from './orders.controller';
 
 describe('OrdersController', () => {
+  let app: INestMicroservice;
   let server: MemoryServer;
 
   beforeAll(async () => {
@@ -83,8 +85,12 @@ describe('OrdersController', () => {
     const module = await Test.createTestingModule({
       controllers: [OrdersController],
     }).compile();
-    const app = module.createNestMicroservice({ strategy: server });
+    app = module.createNestMicroservice({ strategy: server });
     await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
   });
 
   it('handles events', async () => {
@@ -141,12 +147,12 @@ const app = module.createNestMicroservice({ strategy: server });
 
 ## Compatibility
 
-| Dependency | Version              |
-| ---------- | -------------------- |
-| Node.js    | >= 22.12.0           |
-| NestJS     | ^10.0.0 \|\| ^11.0.0 |
-| TypeScript | >= 5.0               |
-| RxJS       | ^7.0.0               |
+| Dependency | Version                           |
+| ---------- | --------------------------------- |
+| Node.js    | >= 22.12.0                        |
+| NestJS     | ^10.0.0 \|\| ^11.0.0 \|\| ^12.0.0 |
+| TypeScript | >= 5.0                            |
+| RxJS       | ^7.0.0                            |
 
 ## Security
 
@@ -160,7 +166,7 @@ const app = module.createNestMicroservice({ strategy: server });
 
 ### Local (via Lefthook)
 
-**Gitleaks** runs automatically on every commit (`pre-commit`) to catch secrets before they reach the remote.
+**Gitleaks** runs automatically on every commit (`pre-commit`) when it is installed, to catch secrets before they reach the remote.
 
 Prerequisites: install [Gitleaks](https://github.com/gitleaks/gitleaks#installing).
 

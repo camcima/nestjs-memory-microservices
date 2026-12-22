@@ -2,7 +2,8 @@
 
 How maintainers cut a new release of `@camcima/nestjs-memory-microservices`. Releases are prepared
 through a pull request, tagged from `main`, and published **by CI** with npm
-trusted publishing, so every version carries provenance.
+trusted publishing, so every version published this way carries provenance (0.4.0 and earlier
+predate it).
 
 There is no npm token, no 2FA prompt, no `GITHUB_TOKEN` to export and no admin
 bypass: nothing is published from a laptop (apart from the one-time placeholder that

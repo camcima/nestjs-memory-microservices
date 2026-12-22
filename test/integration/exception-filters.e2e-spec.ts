@@ -28,6 +28,11 @@ class ErrorController {
     throw new RpcException(`Order ${data.id} not found`);
   }
 
+  @MessagePattern('will.throw.rpc.object')
+  throwRpcExceptionWithObject(): never {
+    throw new RpcException({ message: 'Not found', code: 'ORDER_NOT_FOUND' });
+  }
+
   @UseFilters(new CustomRpcExceptionFilter())
   @MessagePattern('will.throw.filtered')
   throwFilteredException(@Payload() data: any): never {
@@ -64,6 +69,13 @@ describe('Exception Filters integration', () => {
     });
   });
 
+  it('should propagate an RpcException object without wrapping it', async () => {
+    await expect(server.request('will.throw.rpc.object', {})).rejects.toEqual({
+      message: 'Not found',
+      code: 'ORDER_NOT_FOUND',
+    });
+  });
+
   it('should use custom exception filter to transform errors', async () => {
     await expect(server.request('will.throw.filtered', { id: 'order-99' })).rejects.toEqual({
       customError: true,
@@ -73,6 +85,9 @@ describe('Exception Filters integration', () => {
   });
 
   it('should propagate generic errors', async () => {
-    await expect(server.request('will.throw.generic', {})).rejects.toBeDefined();
+    await expect(server.request('will.throw.generic', {})).rejects.toEqual({
+      status: 'error',
+      message: 'Internal server error',
+    });
   });
 });

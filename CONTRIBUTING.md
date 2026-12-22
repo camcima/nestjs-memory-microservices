@@ -4,7 +4,7 @@ Thanks for your interest in contributing! This document covers the basics.
 
 ## Prerequisites
 
-- Node.js 22 or 24 for development, tests and builds; CI covers both
+- Node.js 22, 24 or 26 for development, tests and builds; CI covers all three
 - Node.js 24 to cut a release
 - pnpm (the version is pinned by `packageManager`; use [Corepack](https://nodejs.org/api/corepack.html) or `npm i -g pnpm`)
 - On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/): the release scripts spawn
@@ -86,8 +86,9 @@ Type the title for what the change contains: a `fix:` that also adds public API 
 
 ## Compatibility checks
 
-The library supports NestJS 10 and 11, while the development baseline is Nest 11. The
-`nestjs-compat` CI job installs Nest 10 over the dev baseline and runs lint and the test suite.
+The library supports NestJS 10, 11 and 12, while the development baseline is Nest 11. The
+`nestjs-compat` CI job installs Nest 10.0.0, the latest Nest 10 and Nest 12 over the dev baseline
+and runs lint and the test suite.
 The `package-smoke-test` job packs the library, installs the tarball into an empty project and
 imports it, which catches a runtime import that `package.json` does not declare.
 `verify:pack` additionally checks the tarball with publint and Are the Types Wrong.

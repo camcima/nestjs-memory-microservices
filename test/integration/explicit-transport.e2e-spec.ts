@@ -8,7 +8,7 @@ let received: string[] = [];
 
 @Controller()
 class TransportScopedController {
-  @EventPattern('order.created', Transport.RMQ)
+  @EventPattern<string>('order.created', Transport.RMQ)
   handleRmqEvent() {
     received.push('rmq');
   }
